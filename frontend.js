@@ -295,7 +295,7 @@ export function setup(ctx){
          if(filter!=='all'&&m.role!==filter)continue
          const lines=plain(m.content).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
          lines.forEach((text,index)=>{
-           if(text.toLowerCase().includes(term))results.push({message:m.id,text,index,title})
+           if(text.toLowerCase().includes(term))results.push({message:m.id,text,index,title:m.role==='user'?'나':title})
          })
        }
        const total=results.length
@@ -334,13 +334,13 @@ export function setup(ctx){
  async function library(){
    const stamp=screen('library')
    const header=node('header'),main=node('main')
-   header.append(node('b','grow','책갈피'),button('문단 추가','plus',pick,true),exit())
+   header.append(node('b','grow','책갈피'),button('추가','plus',pick,true),exit())
    view.append(header,main);main.append(note('책갈피를 불러오는 중이에요'))
    try{
      const data=await request('list')
      if(stamp!==version)return
      marks=data;main.replaceChildren()
-     if(!marks.length)main.append(note('문단 추가를 누르고 기억하고 싶은 문단을 골라보세요.'))
+     if(!marks.length)main.append(note('추가를 누르고 기억하고 싶은 문단을 골라보세요.'))
      for(const m of marks){
        const row=node('div','row')
        row.append(itemButton(m,'',()=>{
