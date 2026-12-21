@@ -1,0 +1,11 @@
+{
+  "name": "🔖검색",
+  "identifier": "cream_search_bookmarks",
+  "version": "1.0.0",
+  "description": "채팅방 전체 문단 검색과 책갈피",
+  "author": "ddiyong-oing",
+  "permissions": ["chat_mutation"],
+  "entry_backend": "backend.js",
+  "entry_frontend": "frontend.js",
+  "minimum_lumiverse_version": "1.3.0"
+}
