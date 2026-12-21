@@ -209,8 +209,8 @@ export function setup(ctx){
      const ps=body?paragraphs(body):[]
      if((!ps.length||more)&&attempts++<70)return setTimeout(locate,110)
      if(!ps.length){feedback.textContent='원문을 찾지 못했어요';return}
-     let p=ps[item.index]
-     if(p?.text!==item.text)p=ps.find(x=>x.text===item.text)||ps.find(x=>x.text.includes(item.text))
+     let p=item.whole?ps[0]:ps[item.index]
+     if(!item.whole&&p?.text!==item.text)p=ps.find(x=>x.text===item.text)||ps.find(x=>x.text.includes(item.text))
      if(!p&&term)p=ps.find(x=>x.text.toLowerCase().includes(term))
      if(!p){
        feedback.textContent='문단이 바뀌어 메시지로 이동했어요'
@@ -219,13 +219,17 @@ export function setup(ctx){
      const start=term?p.raw.toLowerCase().indexOf(term):-1
      const r=start>=0?rangeOf(p,start,start+term.length):rangeOf(p)
      if(!r)return
+     if(item.whole){
+       const last=rangeOf(ps[ps.length-1])
+       r.setEnd(last.endContainer,last.endOffset)
+     }
      if(CSS.highlights&&window.Highlight)CSS.highlights.set('cream-hit',new Highlight(r))
-     else r.startContainer.parentElement.setAttribute('data-cream-hit','')
+     else (item.whole?body:r.startContainer.parentElement).setAttribute('data-cream-hit','')
      const scroller=body.closest('[data-chat-scroll]')||body.closest('[data-virtual-index]')?.parentElement?.parentElement
      if(scroller){
        const rect=scroller.getBoundingClientRect()
        scroller.scrollTop+=r.getBoundingClientRect().top-rect.top-Math.min(rect.height,view.clientHeight)*.36
-     }else r.startContainer.parentElement.scrollIntoView({block:'center'})
+     }else (item.whole?body:r.startContainer.parentElement).scrollIntoView({block:item.whole?'start':'center'})
    }
    setTimeout(locate,220)
  }
@@ -340,7 +344,7 @@ export function setup(ctx){
      const data=await request('list')
      if(stamp!==version)return
      marks=data;main.replaceChildren()
-     if(!marks.length)main.append(note('추가를 누르고 기억하고 싶은 문단을 골라보세요.'))
+     if(!marks.length)main.append(note('추가를 누르고 기억하고 싶은 메시지를 골라보세요.'))
      for(const m of marks){
        const row=node('div','row')
        row.append(itemButton(m,'',()=>{
@@ -358,7 +362,7 @@ export function setup(ctx){
  function pick(){
    screen('pick')
    const bar=node('div','bar');bar.style.marginTop='auto'
-   bar.append(node('span','grow','저장할 문단을 눌러 주세요'),button('취소',null,library))
+   bar.append(node('span','grow','저장할 메시지를 눌러 주세요'),button('취소',null,library))
    view.append(bar)
  }
  function edit(m){
@@ -406,17 +410,23 @@ export function setup(ctx){
    e.stopImmediatePropagation()
    if(e.type!=='click')return
    e.preventDefault()
-   const ps=paragraphs(body)
-   let best=12,index=-1
-   ps.forEach((p,i)=>{
-     const r=rangeOf(p)
-     if(!r)return
-     for(const rect of r.getClientRects()){
-       const d=Math.max(0,rect.top-e.clientY,e.clientY-rect.bottom)+Math.max(0,rect.left-e.clientX,e.clientX-rect.right)*.05
-       if(d<best){index=i;best=d}
+   const message=card.dataset.messageId
+   const existing=marks.find(m=>m.message===message&&m.whole)
+   if(existing){edit(existing);return}
+   const stamp=version
+   function capture(attempt){
+     if(stamp!==version||!card.isConnected||card.dataset.messageId!==message)return
+     const more=card.querySelector('[data-long-message-toggle][aria-expanded=false]')
+     if(more){
+       if(!attempt)more.click()
+       if(attempt<30)return setTimeout(()=>capture(attempt+1),100)
+       view.querySelector('.bar span').textContent='메시지를 펼친 뒤 다시 눌러 주세요'
+       return
      }
-   })
-   if(index>=0)edit({message:card.dataset.messageId,text:ps[index].text,index})
+     const text=paragraphs(card.querySelector(bodySelector)||body).map(p=>p.text).join('\n\n')
+     if(text)edit({message,text,whole:true})
+   }
+   capture(0)
  }
  for(const type of ['pointerdown','touchstart','mousedown','click'])window.addEventListener(type,pickTarget,{capture:true,signal:ac.signal})
  root.addEventListener("keydown",e=>e.stopPropagation(),opts)

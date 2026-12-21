@@ -8,11 +8,11 @@ async function bookmarks(userId, req) {
   const title = String(req.title || '').trim().slice(0,100)
   const found = marks.findIndex(m => m.id === req.id)
   if (req.action === 'add' && title && typeof req.text === 'string' && req.text.trim() &&
-      req.text.length <= 50000 && typeof req.message === 'string' && Number.isInteger(req.index)) {
-    const {message, text, index} = req
-    if (marks.some(m => m.message === message && m.text === text && m.index === index))
-      throw Error('이미 저장한 문단이에요.')
-    marks.unshift({id:req.token, title, message, text, index})
+      typeof req.message === 'string' && req.whole === true) {
+    const {message, text} = req
+    if (marks.some(m => m.message === message && m.whole))
+      throw Error('이미 저장한 메시지예요.')
+    marks.unshift({id:req.token, title, message, text, whole:true})
   } else if (req.action === 'remove' && found >= 0) marks.splice(found,1)
   else if (req.action === 'rename' && found >= 0 && title) marks[found].title = title
   else throw Error('목록을 다시 열고 확인해 주세요.')

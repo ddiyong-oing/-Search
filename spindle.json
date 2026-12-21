@@ -1,8 +1,8 @@
 {
   "name": "🔖검색",
   "identifier": "cream_search_bookmarks",
-  "version": "1.0.2",
-  "description": "채팅방 전체 문단 검색과 책갈피",
+  "version": "1.0.3",
+  "description": "채팅방 전체 문단 검색과 메시지별 책갈피",
   "author": "ddiyong-oing",
   "permissions": ["chat_mutation"],
   "entry_backend": "backend.js",
