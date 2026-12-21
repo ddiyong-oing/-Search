@@ -112,7 +112,7 @@ export function setup(ctx){
  [data-cream-icon]{display:inline-flex;align-items:center;justify-content:center;width:35px;height:34px;color:inherit;cursor:pointer;background:transparent;border:none;padding:0}
  [data-cream-icon] svg{width:16px;height:16px}
  ::highlight(cream-hit){background:#f7d699;color:#432b1d}
- [data-cream-pick] [data-component="MessageContent"]{cursor:crosshair;user-select:none;-webkit-user-select:none}
+ [data-component="ChatView"][data-cream-pick] [data-message-id] [data-component="MessageContent"]{pointer-events:auto!important;cursor:crosshair;user-select:none;-webkit-user-select:none}
  [data-cream-hit]{background:#eed5ab55!important}`)
  document.head.append(style);document.body.append(host)
  let dock,group,chat,mode='',version=0,jumpId=0,marks=[],results=[],current=-1,query='',filter='all',collection=null
@@ -289,12 +289,13 @@ export function setup(ctx){
        const all=await collection
        if(stamp!==version||rev!==revision)return
        results=[]
+       const title=document.title.replace(/(?:^|\s+·\s+)Lumiverse$/i,'').trim() || '현재 대화'
        for(let i=all.length-1;i>=0;i--){
          const m=all[i]
          if(filter!=='all'&&m.role!==filter)continue
          const lines=plain(m.content).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
          lines.forEach((text,index)=>{
-           if(text.toLowerCase().includes(term))results.push({message:m.id,text,index,title:(m.role==='user'?'나':'AI')+'  ·  '+(i+1)+'번째 메시지'})
+           if(text.toLowerCase().includes(term))results.push({message:m.id,text,index,title})
          })
        }
        const total=results.length
@@ -392,10 +393,16 @@ export function setup(ctx){
  }
  function pickTarget(e){
    if(mode!=='pick'||host.contains(e.target))return
-   const body=e.target.closest(bodySelector)
-   if(!body||!dock?.closest('[data-component="ChatView"]')?.contains(body)||e.target.closest('button,textarea,input'))return
-   const card=body.closest('[data-message-id]')
-   if(!card||card.dataset.part==='streaming')return
+   const target=e.target
+   if(!(target instanceof Element)||target.closest('button,textarea,input,select,video,audio,iframe,[data-spindle-message-widget-host]'))return
+   const card=target.closest('[data-message-id]')
+   if(!card||card.dataset.part==='streaming'||!dock?.closest('[data-component="ChatView"]')?.contains(card))return
+   // Cream Puppy routes mobile taps to the card to support the native long-press menu.
+   const body=target.closest(bodySelector)||card.querySelector(bodySelector)
+   if(!body)return
+   const box=body.getBoundingClientRect()
+   const point=e.touches?.[0]||e
+   if(!body.contains(target)&&box.height&&(point.clientY<box.top||point.clientY>box.bottom||point.clientX<box.left||point.clientX>box.right))return
    e.stopImmediatePropagation()
    if(e.type!=='click')return
    e.preventDefault()
