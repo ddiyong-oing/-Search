@@ -1,3 +1,13 @@
+// Both Puppy themes set their palette on ChatView. Overlays live under body.
+function syncPalette(host,chatView){
+ const style=chatView && getComputedStyle(chatView)
+ for(const key of ['page','card','ink','body','faint','line','copper']){
+   const color=style?.getPropertyValue('--ky-'+key).trim()
+   const name='--puppy-'+key
+   if(color && CSS.supports('color',color))host.style.setProperty(name,color)
+   else host.style.removeProperty(name)
+ }
+}
 const paths = {
  search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
  bookmark:'<path d="M6 21V4q0-1 1-1h10q1 0 1 1v17l-6-4z"/>',
@@ -13,7 +23,7 @@ const icon = name => '<svg aria-hidden="true" width="19" height="19" viewBox="0 
 const dockSelector='[data-component="ChatView"] [data-spindle-mount="chat_top_dock"]'
 const bodySelector='[data-component="MessageContent"]'
 const theme = `
-:host{all:initial;font:14px/1.55 system-ui,sans-serif;color:#332d27;--paper:#fffdf9;--edge:#e6ddd3;--ink:#332d27;--muted:#766b61;--accent:#934926;--tint:#f6eee4}
+:host{all:initial;font:14px/1.55 system-ui,sans-serif;color:var(--puppy-ink,#332d27);--paper:var(--puppy-page,#fffdf9);--edge:var(--puppy-line,#e6ddd3);--ink:var(--puppy-ink,#332d27);--muted:var(--puppy-faint,#766b61);--accent:var(--puppy-copper,#934926);--tint:var(--puppy-card,#f6eee4)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit;border:0;background:none;min-width:0}
@@ -31,18 +41,18 @@ main{overflow:auto;overscroll-behavior:contain;flex:1;padding:12px 17px 24px;scr
 b{font-size:15px}
 .grow{flex:1;min-width:0}
 .field{border:1px solid var(--edge);border-radius:13px;display:flex;align-items:center;gap:7px;padding-left:12px;color:var(--muted);background:#fff}
-.field:focus-within{border-color:#b98767;box-shadow:0 0 0 2px #bb8d6722}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}
 input{outline:none;width:100%;height:42px;font-size:16px;color:var(--ink)}
 input::placeholder{font-size:13px}
-.row{border-bottom:1px solid #eee7df}
+.row{border-bottom:1px solid var(--edge)}
 .item{display:block;flex:1;text-align:left;padding:14px 5px;overflow-wrap:anywhere}
 .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:#665d55;margin-top:5px}
-mark{background:#fce2c5;color:#983f16;border-radius:3px}
+.desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--puppy-body,#665d55);margin-top:5px}
+mark{background:color-mix(in srgb,var(--accent) 14%,var(--paper));color:var(--accent);border-radius:3px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:26px 0}
-.bar{margin:10px 12px max(12px,env(safe-area-inset-bottom));padding:8px 10px 8px 16px;border-radius:18px;border:1px solid var(--edge);box-shadow:0 4px 24px #42250922}
+.bar{margin:10px 12px max(12px,env(safe-area-inset-bottom));padding:8px 10px 8px 16px;border-radius:18px;border:1px solid var(--edge);box-shadow:0 4px 24px color-mix(in srgb,var(--ink) 13%,transparent)}
 .primary{background:var(--ink);color:white;padding:0 16px}
-.primary:hover{background:#544335}
+.primary:hover{background:var(--puppy-body,#544335)}
 .danger{color:#ae3829}
 label{display:block;font-weight:600;margin:10px 0}
 blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0;padding:16px;background:var(--tint);border-radius:12px;line-height:1.8}
@@ -111,9 +121,9 @@ export function setup(ctx){
  [data-cream-hide]{display:none!important}
  [data-cream-icon]{display:inline-flex;align-items:center;justify-content:center;width:35px;height:34px;color:inherit;cursor:pointer;background:transparent;border:none;padding:0}
  [data-cream-icon] svg{width:16px;height:16px}
- ::highlight(cream-hit){background:#f7d699;color:#432b1d}
+ ::highlight(cream-hit){background:color-mix(in srgb,var(--ky-copper,#98492f) 24%,var(--ky-page,#fffdf9));color:var(--ky-ink,#432b1d)}
  [data-component="ChatView"][data-cream-pick] [data-message-id] [data-component="MessageContent"]{pointer-events:auto!important;cursor:crosshair;user-select:none;-webkit-user-select:none}
- [data-cream-hit]{background:#eed5ab55!important}`)
+ [data-cream-hit]{background:color-mix(in srgb,var(--ky-copper,#98492f) 18%,transparent)!important}`)
  document.head.append(style);document.body.append(host)
  let dock,group,chat,mode='',version=0,jumpId=0,marks=[],results=[],current=-1,query='',filter='all',collection=null
  const requests=new Map()
@@ -157,8 +167,8 @@ export function setup(ctx){
  function close(){
    screen('');collection=null;query='';filter='all';results=[];current=-1;marks=[]
  }
- const find=button('대화 검색','search',()=>{close();search(true)})
- const book=button('책갈피','bookmark',()=>{close();library()})
+ const find=button('대화 검색','search',()=>{close();syncPalette(host,dock?.closest('[data-component="ChatView"]'));search(true)})
+ const book=button('책갈피','bookmark',()=>{close();syncPalette(host,dock?.closest('[data-component="ChatView"]'));library()})
  function detach(){
    close();find.remove();book.remove()
    group?.querySelectorAll('[data-cream-hide]').forEach(el=>el.removeAttribute('data-cream-hide'))
