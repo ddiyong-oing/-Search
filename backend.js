@@ -87,7 +87,7 @@ spindle.onFrontendMessage(async (req, userId, session) => {
     if (req.action === 'menu-save') {
       const {home, chat, pins, groups, led, lmb} = req.value || {}
       const named = Array.isArray(groups) ? groups.slice(0,8).map(g => ({name: String(g?.name || '').slice(0,20), ids: menuList(g?.ids), folded: g?.folded === true})) : []
-      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named, led: led === true, lmb: {w: Math.floor(lmb?.w) || 8, l: lmb?.l >= 0 ? Math.floor(lmb.l) : 6, wu: lmb?.wu === 'tokens' ? 'tokens' : 'messages', lu: lmb?.lu === 'tokens' ? 'tokens' : 'messages', on: lmb?.on !== false}}, {userId}).catch(() => {})
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named, led: led === true, lmb: {w: Math.floor(lmb?.w) || 8, l: lmb?.l >= 0 ? Math.floor(lmb.l) : 6, wu: lmb?.wu === 'tokens' ? 'tokens' : 'messages', lu: lmb?.lu === 'tokens' ? 'tokens' : 'messages', on: lmb?.on !== false, off: lmb?.off === true}}, {userId}).catch(() => {})
       return
     }
   }

@@ -343,7 +343,14 @@ html[data-puppy-skin] [data-component="LandingPageTabs"] :is([class*="_searchFie
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_searchField_"]{padding:0 8px 0 15px}
 html[data-puppy-skin] [data-component="LandingPageTabs"] :is([class*="_iconButton_"],[class*="_hiddenManagerBtn_"]){width:40px;flex:0 0 40px}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_searchField_"]+*{background:linear-gradient(var(--pb-line),var(--pb-line)) left/1px 16px no-repeat}
-html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_galleryWidthBtn_"]{display:none}
+html[data-puppy-skin] [data-component="LandingPageTabs"] :is([class*="_galleryWidthBtn_"],[class*="_hiddenManagerBtn_"]){display:none}
+[data-puppy-star]{display:none}
+html[data-puppy-skin] [data-puppy-star]{display:flex;flex:0 0 40px;align-items:center;justify-content:center;width:40px;height:42px;padding:0;border:0;border-radius:21px;background:none;color:var(--pb-body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html[data-puppy-skin] [data-puppy-star][aria-pressed=true]{color:var(--pb-accent)}
+[data-puppy-star][aria-pressed=true] svg{fill:currentColor}
+html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_cardTilt_"]:not(:has([class*="_favoriteCard_"])),html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_listItem_"]:not([class*="_favoriteListItem_"]){display:none!important}
+html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_virtualChats_"]{overflow:hidden}
+[data-puppy-nostar]{margin:44px 0 0;text-align:center;font-size:13.5px;line-height:22px;color:var(--pb-body);white-space:pre-line}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_searchIcon_"]{color:var(--pb-body)}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_historySearchBtn_"]{display:none}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_searchInput_"]{color:var(--pb-ink);font-size:14px}
@@ -725,7 +732,7 @@ function toolbox(ctx,onReady,visit){
  const readGroups=v=>GROUPS.map((g,i)=>({name:name(v?.[i]?.name),ids:clean(v?.[i]?.ids)||[...g.ids],folded:v?.[i]?.folded===true}))
  // 가계부 아이콘은 처음 한 번만 채팅방 메뉴에 넣어 두고, 그 뒤로는 고른 대로 따릅니다.
  const once=(v,list)=>v?.led||list.includes(LEDGER)?list:[...list,LEDGER]
- const pageRule=v=>({w:v?.w>0?Math.floor(v.w):8,l:v?.l>=0?Math.floor(v.l):6,wu:v?.wu==='tokens'?'tokens':'messages',lu:v?.lu==='tokens'?'tokens':'messages',on:v?.on!==false})
+ const pageRule=v=>({w:v?.w>0?Math.floor(v.w):8,l:v?.l>=0?Math.floor(v.l):6,wu:v?.wu==='tokens'?'tokens':'messages',lu:v?.lu==='tokens'?'tokens':'messages',on:v?.on!==false,off:v?.off===true})
  const read=v=>({led:true,lmb:pageRule(v?.lmb),home:clean(v?.home)||[...START.home],chat:once(v,clean(v?.chat)||[...START.chat]),pins:clean(v?.pins)||[],groups:readGroups(v?.groups)})
  let picks,touched=false
  try{picks=read(JSON.parse(localStorage.getItem('puppy-menu')||'null'))}catch{picks=read(null)}
@@ -1021,7 +1028,7 @@ function toolbox(ctx,onReady,visit){
    return typeof id==='string'&&id.length<200?id:''
  }
  function pinned(){
-   managed()
+   managed();favorites()
    const box=document.querySelector(BOX)
    if(!box)return
    const find=!box.querySelector('[class*="_newChatCard_"]');if(box.hasAttribute('data-puppy-find')!==find)box.toggleAttribute('data-puppy-find',find)
@@ -1036,6 +1043,30 @@ function toolbox(ctx,onReady,visit){
      if(card.hasAttribute('data-puppy-pin')!==(at>=0))card.toggleAttribute('data-puppy-pin',at>=0)
    }
  }
+ // 즐겨찾기만 보기. 루미버스가 별표 단 캐릭터를 앞에 모아 주므로 나머지만 숨깁니다.
+ const star=node('button');star.type='button';star.dataset.puppyStar='';star.setAttribute('aria-label','즐겨찾기만 보기')
+ star.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.800 2.850 5.800 6.400.9-4.650 4.500 1.100 6.350L12 17.350l-5.700 3 1.100-6.350L2.750 9.500l6.400-.9Z"/></svg>'
+ const noStar=node('p','','즐겨찾기가 아직 없어요.\n카드를 길게 누르면 추가할 수 있어요.');noStar.dataset.puppyNostar=''
+ let stars=false
+ function favorites(){
+   const root=document.documentElement,bar=document.querySelector('[data-component="LandingPageTabs"]'),on=stars&&!!bar&&root.hasAttribute('data-puppy-skin')
+   if(bar&&star.parentElement!==bar)bar.append(star)
+   if(star.getAttribute('aria-pressed')!==String(stars))star.setAttribute('aria-pressed',String(stars))
+   if(root.hasAttribute('data-puppy-stars')!==on)root.toggleAttribute('data-puppy-stars',on)
+   const main=on&&document.querySelector('[data-component="LandingPageMain"]'),box=main&&main.querySelector('[class*="_virtualChats_"]')
+   for(const x of document.querySelectorAll('[data-puppy-cut]'))if(x!==box){x.style.removeProperty('max-height');delete x.dataset.puppyCut}
+   if(!main){noStar.remove();return}
+   const cards=[...main.querySelectorAll('[class*="_favoriteCard_"],[class*="_favoriteListItem_"]')]
+   // 숨긴 카드가 있던 만큼 아래가 비지 않게 마지막 즐겨찾기까지만 남깁니다.
+   if(box){
+     let low=0;for(const c of cards){const row=c.closest('[class*="_virtualRow_"]')||c;low=Math.max(low,row.getBoundingClientRect().bottom)}
+     const scale=parseFloat(getComputedStyle(root).getPropertyValue('--lumiverse-ui-scale'))||1,max=Math.max(0,Math.ceil((low-box.getBoundingClientRect().top)/scale))+'px'
+     if(box.style.maxHeight!==max){box.style.setProperty('max-height',max,'important');box.dataset.puppyCut=''}
+   }
+   const none=!cards.length&&!!box
+   if(none&&noStar.parentElement!==main)main.append(noStar);else if(!none)noStar.remove()
+ }
+ star.onclick=()=>{stars=!stars;favorites()}
  const MBOX=MANAGE.replace('html[data-puppy-skin] ',''),DOTS='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>'
  const pressed=(card,name)=>card.querySelector('[class*="_cardActions_"] button:has(svg[class*="lucide-'+name+'"])')
  let cardPop=null
@@ -1284,9 +1315,15 @@ function toolbox(ctx,onReady,visit){
  const BOOKS='button[data-tab-id*="lumi_books"]',books=()=>!!(document.querySelector(DRAWER)?.querySelector(BOOKS)||document.querySelector('.lmb-root'))
  // 설정은 루미북스 조정 화면이 열려 있을 때 적힌 값을 그대로 따라갑니다.
  function readBooks(){
-   const box=document.querySelector('.lmb-root [data-lesson="tuning.chapter"]')
-   if(!box)return
-   const next={...picks.lmb}
+   const root=document.querySelector('.lmb-root')
+   if(!root)return
+   const next={...picks.lmb},put=()=>{if(JSON.stringify(next)!==JSON.stringify(picks.lmb)){picks.lmb=next;save();drawCache()}}
+   // 루미북스 안의 전체 스위치. 조정 화면의 체크나 홈 화면의 '꺼져 있어요' 안내로 알 수 있습니다.
+   const main=root.querySelector('[data-lesson="tuning.profile.select"]')?.parentElement?.querySelector('.lmb-check input[type="checkbox"]')
+   if(main)next.off=!main.checked
+   else if(root.querySelector('[data-lesson^="home."]'))next.off=[...root.querySelectorAll('.lmb-help')].some(x=>/^(확장 기능이 꺼져 있어요|Extension is off)/.test(x.textContent.trim()))
+   const box=root.querySelector('[data-lesson="tuning.chapter"]')
+   if(!box){put();return}
    for(const f of box.querySelectorAll('.lmb-field')){
      const name=f.querySelector(':scope>.lmb-field-label')?.textContent.trim().toLowerCase(),c=f.querySelector('select,input'),k={'윈도우 단위':'wu','window unit':'wu','윈도우':'w','window':'w','지연 단위':'lu','lag unit':'lu','지연':'l','lag':'l'}[name]
      if(!k||!c||c===document.activeElement&&c.localName==='input')continue
@@ -1296,7 +1333,7 @@ function toolbox(ctx,onReady,visit){
    // 캐시 친화 모드가 잠근 체크는 켜진 것으로 봅니다.
    const boxes=[box.closest('.lmb-root').querySelector('[data-lesson="tuning.auto"]'),[...box.querySelectorAll('.lmb-check')].pop()].filter(Boolean)
    next.on=boxes.every(x=>x.closest('.lmb-cache-locked')||x.querySelector('input')?.checked!==false)
-   if(JSON.stringify(next)!==JSON.stringify(picks.lmb)){picks.lmb=next;save();drawCache()}
+   put()
  }
  for(const t of ['change','focusout'])document.addEventListener(t,e=>{if(e.target.closest?.('.lmb-root'))setTimeout(readBooks,80)},{capture:true,...opts})
  const leftToken='left-'+Date.now()+'-'+Math.random().toString(36).slice(2)
@@ -1316,7 +1353,7 @@ function toolbox(ctx,onReady,visit){
    try{ctx.sendToBackend({action:'pages',token:leftToken,chat})}catch{}
  }
  function turnsLeft(chat){
-   if(pages.chat!==chat||!pages.list||!picks.lmb.on||!books())return null
+   if(pages.chat!==chat||!pages.list||!picks.lmb.on||picks.lmb.off||!books())return null
    const {w,l,wu,lu}=picks.lmb,list=pages.list,size=(a,u)=>u==='tokens'?a.reduce((t,n)=>t+Math.ceil(n/4),0):a.length
    // 한참 전에 만들어졌어야 할 만큼 쌓였으면 루미북스가 쉬고 있는 채팅입니다.
    if(size(list,wu)>w*2+(lu===wu?l:0)+(wu==='tokens'?4000:4))return null
@@ -1525,7 +1562,7 @@ function toolbox(ctx,onReady,visit){
    dispose(){
      observer.disconnect();skinWatch.disconnect();cancelAnimationFrame(frame);ac.abort();shut()
      delete document.documentElement.dataset.puppyMenu;document.documentElement.removeAttribute('data-puppy-skin')
-     document.querySelector('[data-puppy-order]')?.remove()
+     document.querySelector('[data-puppy-order]')?.remove();stars=false;favorites();star.remove()
      clearTimeout(hold);ghost?.remove();words(false);closePop();clearPrompt();clearInterval(countClock);document.documentElement.style.removeProperty('--puppy-foot-gap');closeSlip();if(typeof offLeft==='function')offLeft();for(const c of document.querySelectorAll('[data-puppy-foot]'))c.remove();for(const b of document.querySelectorAll('[data-puppy-dots]'))b.remove();clearInterval(cacheClock);cacheBar.remove();menuWatch.disconnect();document.querySelector('[data-puppy-pin-item]')?.remove();for(const c of document.querySelectorAll('[data-puppy-pin]')){c.removeAttribute('data-puppy-pin');c.style.order=''}
      book.dispose()
      for(const el of [page,bar,pop,menu])el.remove()
@@ -1601,12 +1638,14 @@ html[data-puppy-skin] [data-component="ChatView"] [data-component="InputArea"]>d
 html[data-puppy-skin] [data-puppy-type]{order:-30;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:39px;margin:0;padding:0;border:0;background:none;color:var(--ky-body,var(--pb-body));cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html[data-puppy-skin] [data-puppy-type]::before{content:"";position:absolute;z-index:-1;inset:6.5px 4px;border:1px solid var(--ky-line,var(--pb-line));border-radius:50px}
 html[data-puppy-skin] [data-puppy-type]:active::before,html[data-puppy-skin] [data-puppy-tools] [data-puppy-type][aria-expanded=true]::before{background:var(--pb-card)}
+html[data-puppy-skin] [data-puppy-type=next]{position:absolute;z-index:3;bottom:5px;color:var(--pb-accent)}
+html[data-puppy-skin] [data-puppy-type=next][hidden],html[data-puppy-skin] [data-puppy-tools] [data-puppy-type=next]{display:none}
 html[data-puppy-skin] [data-puppy-type] svg{width:14px;height:14px}
 html[data-puppy-skin] [data-puppy-type][aria-expanded]{color:var(--pb-accent)}
 html[data-puppy-skin] [data-puppy-type][aria-expanded] svg{width:17px;height:17px}
 html[data-puppy-skin] [data-component="InputArea"]:not([data-puppy-tools]) :has(>[data-spindle-mount="chat_actions"]>[data-puppy-type])>[data-composer-action]:not([data-composer-action="connections"])>*,
-html[data-puppy-skin] [data-component="InputArea"]:not([data-puppy-tools]) :has(>[data-spindle-mount="chat_actions"]>[data-puppy-type])>[data-composer-pinned],
-html[data-puppy-skin] [data-component="InputArea"]:not([data-puppy-tools]) [data-spindle-mount="chat_actions"]:has(>[data-puppy-type])>:not([data-puppy-type]),
+html[data-puppy-skin] [data-component="InputArea"] :has(>[data-spindle-mount="chat_actions"]>[data-puppy-type])>[data-composer-pinned],
+html[data-puppy-skin] [data-component="InputArea"] [data-spindle-mount="chat_actions"]:has(>[data-puppy-type])>:not([data-puppy-type]),
 html[data-puppy-skin] [data-component="InputArea"][data-puppy-tools] [data-composer-action="connections"]>button[title]{display:none!important}
 html[data-puppy-skin] [data-component="InputArea"][data-puppy-tools] [data-composer-action="extras"]>button{margin-right:0!important}
 html[data-puppy-skin] [data-component="InputArea"][data-puppy-tools] [data-composer-action]>button{animation:puppy-tool .16s ease-out both}
@@ -1691,7 +1730,26 @@ function commands(ctx){
    const put=()=>{if(box()===t&&document.activeElement===t)t.setSelectionRange(at,end)}
    put();requestAnimationFrame(put)
  }
- const typeKeys=[['별표','M12 5v14M6 8.500l12 7M18 8.500l-12 7',()=>typeKey('*')],['따옴표','M9.800 7v4.600M14.200 7v4.600',()=>typeKey('"')],['도구 펼치기','',()=>unfold(!area()?.hasAttribute('data-puppy-tools'))]].map(([name,d,run])=>{
+ // 쓰던 * 나 " 밖으로 나가 한 줄 띄운 다음 줄로 갑니다. 안 닫힌 짝은 닫아 줍니다.
+ function nextLine(){
+   const t=box();if(!t||t.disabled||t.readOnly||hushed)return
+   if(composing){t.blur();composing=false}
+   const fresh=!touched;t.focus({preventScroll:true})
+   if(fresh)t.setSelectionRange(t.value.length,t.value.length)
+   const v=t.value;let at=t.selectionEnd,close=''
+   const end=v.indexOf('\n',at)<0?v.length:v.indexOf('\n',at),from=v.lastIndexOf('\n',at-1)+1,open=[]
+   for(const c of v.slice(from,at))if(c==='*'||c==='"'){const i=open.lastIndexOf(c);i<0?open.push(c):open.splice(i,1)}
+   while(open.length){const c=open.pop(),i=v.indexOf(c,at);if(i>=0&&i<end)at=i+1;else close+=c}
+   const head=v.slice(0,at).trimEnd(),tail=v.slice(at),rest=tail.trimStart(),gap=rest&&/^[^\S\n]*\n/.test(tail)?'\n\n':''
+   const text=close+(head||close?'\n\n':''),to=v.length-rest.length,caret=head.length+text.length
+   let done=false;t.setSelectionRange(head.length,to)
+   if(head.length===to&&!text&&!gap)return
+   try{done=document.execCommand('insertText',false,text+gap)}catch{}
+   if(!done||t.value!==head+text+gap+rest)write(t,head+text+gap+rest)
+   const put=()=>{if(box()===t&&document.activeElement===t)t.setSelectionRange(caret,caret)}
+   put();requestAnimationFrame(put)
+ }
+ const typeKeys=[['별표','M12 5v14M6 8.500l12 7M18 8.500l-12 7',()=>typeKey('*')],['따옴표','M9.800 7v4.600M14.200 7v4.600',()=>typeKey('"')],['도구 펼치기','',()=>unfold(!area()?.hasAttribute('data-puppy-tools'))],['다음 줄로','M19 6v6.500a2 2 0 0 1-2 2H5.500M9.500 10.500l-4 4 4 4',nextLine]].map(([name,d,run])=>{
    const b=node('button');b.type='button';b.dataset.puppyType='';b.setAttribute('aria-label',name);b.innerHTML=d?keyIcon(d,2):FACE
    // 누르는 동안 입력창이 포커스를 잃으면 키보드가 내려갑니다.
    for(const t of ['pointerdown','mousedown'])b.addEventListener(t,e=>{e.preventDefault();e.stopPropagation()})
@@ -1705,9 +1763,17 @@ function commands(ctx){
    const bar=tools();if(bar)bar.scrollLeft=0
  }
  document.addEventListener('pointerdown',e=>{if(e.target===box()&&area()?.hasAttribute('data-puppy-tools')&&!active())unfold(false)},opts)
+ typeKeys[3].dataset.puppyType='next'
  function placeKeys(){
    const slot=tools()?.querySelector(':scope>[data-spindle-mount="chat_actions"]')
    if(slot&&typeKeys[0].parentElement!==slot){slot.prepend(...typeKeys);unfold(false)}
+   if(!slot)return
+   // 글이 있을 때만 모델 버튼 바로 왼쪽에 둡니다.
+   const key=typeKeys[3],off=!box()?.value.trim();if(key.hidden!==off)key.hidden=off
+   const a=area(),model=a.querySelector('[data-composer-action="connections"]>button[title]'),q=model?.getBoundingClientRect(),z=a.getBoundingClientRect(),scale=z.width/(a.offsetWidth||1)||1
+   if(q&&!q.width)return
+   const right=(q?Math.round((z.right-q.left)/scale-a.clientLeft+4):56)+'px'
+   if(key.style.right!==right)key.style.right=right
  }
  function hush(t){const p=t.parentElement;if(!p||hushed)return;hushed=p;p.style.setProperty('height',p.offsetHeight+'px','important');p.dataset.puppyHush=''}
  function unhush(){if(!hushed)return;hushed.style.removeProperty('height');delete hushed.dataset.puppyHush;hushed=null}
@@ -1852,7 +1918,6 @@ export function setup(ctx){
  [data-cream-icon]{display:inline-flex;align-items:center;justify-content:center;width:35px;height:34px;color:inherit;cursor:pointer;background:transparent;border:none;padding:0}
  [data-cream-icon] svg{width:16px;height:16px}
  ::highlight(cream-hit){background:color-mix(in srgb,var(--ky-copper,#836953) 24%,var(--ky-page,#fffdf9));color:var(--ky-ink,#432b1d)}
- [data-component="ChatView"][data-cream-pick] [data-message-id] [data-component="MessageContent"]{pointer-events:auto!important;cursor:crosshair;user-select:none;-webkit-user-select:none}
  [data-cream-hit]{background:color-mix(in srgb,var(--ky-copper,#836953) 18%,transparent)!important}`)
  document.head.append(style);document.body.append(host)
  let dock,group,chat,mode='',version=0,jumpId=0,marks=[],results=[],current=-1,query='',filter='all',collection=null
@@ -1891,7 +1956,6 @@ export function setup(ctx){
    mode=next;version++;jumpId++
    clearHit()
    view.replaceChildren();size()
-   dock?.closest('[data-component="ChatView"]')?.toggleAttribute('data-cream-pick',next==='pick')
    return version
  }
  function close(){
@@ -2091,13 +2155,13 @@ export function setup(ctx){
  async function library(){
    const stamp=screen('library')
    const header=node('header'),main=node('main')
-   header.append(node('b','grow','책갈피'),button('추가','plus',pick,true),exit())
+   header.append(node('b','grow','책갈피'),exit())
    view.append(header,main);main.append(note('책갈피를 불러오는 중이에요'))
    try{
      const data=await request('list')
      if(stamp!==version)return
      marks=data;main.replaceChildren()
-     if(!marks.length)main.append(note('추가를 누르고 기억하고 싶은 메시지를 골라보세요.'))
+     if(!marks.length)main.append(note('메시지를 꾹 누르고 책갈피 설정을 눌러 보세요.'))
      for(const m of marks){
        const row=node('div','row')
        row.append(itemButton(m,'',()=>{
@@ -2112,16 +2176,16 @@ export function setup(ctx){
      }
    }catch(e){if(version===stamp)main.replaceChildren(note(e.message))}
  }
- function pick(){
-   screen('pick')
-   const bar=node('div','bar');bar.style.marginTop='auto'
-   bar.append(node('span','grow','저장할 메시지를 눌러 주세요'),button('취소',null,library))
-   view.append(bar)
+ // 저장했다고 잠깐 알려 주고 채팅으로 돌아갑니다.
+ function said(text){
+   const stamp=screen('reading'),bar=node('div','bar');bar.style.marginTop='auto';bar.setAttribute('role','status')
+   bar.append(node('span','grow',text),button('책갈피 목록','list',library),exit());view.append(bar)
+   setTimeout(()=>{if(stamp===version)close()},2200)
  }
- function edit(m){
+ function edit(m,menu=false){
    const stamp=screen('edit')
    const header=node('header'),main=node('main'),foot=node('footer')
-   const back=m.id?library:pick
+   const back=menu?close:library
    header.append(button('뒤로','back',back),node('b','grow',m.id?'책갈피 편집':'새 책갈피'),exit())
    const label=node('label','','제목'),input=node('input'),error=note('')
    input.maxLength=100;input.value=m.title||Array.from(m.text).slice(0,23).join('')
@@ -2144,51 +2208,60 @@ export function setup(ctx){
      controls.forEach(b=>b.disabled=true)
      try{
        await request(action,{...m,title:input.value.trim()})
-       if(stamp===version)library()
+       if(stamp===version)menu?said(action==='add'?'책갈피에 저장했어요':action==='remove'?'책갈피를 지웠어요':'책갈피 제목을 바꿨어요'):library()
      }catch(e){error.textContent=e.message;controls.forEach(b=>b.disabled=false)}
    }
  }
- function pickTarget(e){
-   if(mode!=='pick'||host.contains(e.target))return
-   const target=e.target
-   if(!(target instanceof Element)||target.closest('button,textarea,input,select,video,audio,iframe,[data-spindle-message-widget-host]'))return
-   const card=target.closest('[data-message-id]')
-   if(!card||card.dataset.part==='streaming'||!dock?.closest('[data-component="ChatView"]')?.contains(card))return
-   // Cream Puppy routes mobile taps to the card to support the native long-press menu.
-   const body=target.closest(bodySelector)||card.querySelector(bodySelector)
-   if(!body)return
-   const box=body.getBoundingClientRect()
-   const point=e.touches?.[0]||e
-   if(!body.contains(target)&&box.height&&(point.clientY<box.top||point.clientY>box.bottom||point.clientX<box.left||point.clientX>box.right))return
-   e.stopImmediatePropagation()
-   if(e.type!=='click')return
-   e.preventDefault()
-   const message=card.dataset.messageId
-   const existing=marks.find(m=>m.message===message&&m.whole)
-   if(existing){edit(existing);return}
+ // 메시지를 꾹 누르면 나오는 창에 책갈피 설정을 넣습니다.
+ let pressed=null,pressedAt=0
+ for(const type of ['pointerdown','contextmenu'])window.addEventListener(type,e=>{
+   const menu=e.target.closest?.('[class*="_contextMenu_"]');if(menu)return
+   const card=e.target.closest?.('[data-component="ChatView"] [data-message-id][data-part]')
+   pressed=card&&card.dataset.part!=='streaming'?card:null;pressedAt=performance.now()
+ },{capture:true,passive:true,signal:ac.signal})
+ function markMenu(){
+   const menu=document.querySelector('body>[class*="_contextMenu_"]:not([data-puppy-menu-mark])')
+   if(!menu||!pressed?.isConnected||performance.now()-pressedAt>4000)return
+   const pencil=menu.querySelector('button svg[class*="lucide-pencil"]')?.closest('button')
+   if(!pencil||!menu.querySelector('svg[class*="lucide-copy"]'))return
+   menu.dataset.puppyMenuMark=''
+   const card=pressed,message=card.dataset.messageId,b=pencil.cloneNode(true),icon=b.querySelector('svg'),text=document.createTreeWalker(b,NodeFilter.SHOW_TEXT).nextNode()
+   if(!text)return
+   icon.setAttribute('class','');icon.innerHTML='<path d="M12.600 2.600A2 2 0 0 0 11.200 2H4a2 2 0 0 0-2 2v7.200a2 2 0 0 0 .6 1.400l8.700 8.700a2.400 2.400 0 0 0 3.400 0l6.600-6.600a2.400 2.400 0 0 0 0-3.400ZM7.500 7.500h.01"/>'
+   text.data='책갈피 설정';b.disabled=false;b.dataset.puppyMark=''
+   b.onclick=e=>{e.stopPropagation();document.dispatchEvent(new PointerEvent('pointerdown'));markMessage(card,message)}
+   pencil.after(b)
+   const scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lumiverse-ui-scale'))||1,over=menu.offsetTop+menu.offsetHeight-(innerHeight-8)/scale
+   if(over>0)menu.style.top=Math.max(8,menu.offsetTop-over)+'px'
+ }
+ const markWatch=new MutationObserver(markMenu);markWatch.observe(document.body,{childList:true})
+ async function markMessage(card,message){
+   close();syncPalette(host,dock?.closest('[data-component="ChatView"]'))
    const stamp=version
+   try{marks=await request('list')}catch(e){if(stamp===version)said(e.message);return}
+   if(stamp!==version)return
+   const old=marks.find(m=>m.message===message&&m.whole)
+   if(old){edit(old,true);return}
    function capture(attempt){
      if(stamp!==version||!card.isConnected||card.dataset.messageId!==message)return
      const more=card.querySelector('[data-long-message-toggle][aria-expanded=false]')
      if(more){
        if(!attempt)more.click()
        if(attempt<30)return setTimeout(()=>capture(attempt+1),100)
-       view.querySelector('.bar span').textContent='메시지를 펼친 뒤 다시 눌러 주세요'
-       return
+       said('메시지를 펼친 뒤 다시 눌러 주세요');return
      }
-     const text=paragraphs(card.querySelector(bodySelector)||body).map(p=>p.text).join('\n\n')
-     if(text)edit({message,text,whole:true})
+     const body=card.querySelector(bodySelector),text=body?paragraphs(body).map(p=>p.text).join('\n\n'):''
+     text?edit({message,text,whole:true},true):said('저장할 글이 없어요')
    }
    capture(0)
  }
- for(const type of ['pointerdown','touchstart','mousedown','click'])window.addEventListener(type,pickTarget,{capture:true,signal:ac.signal})
  root.addEventListener("keydown",e=>e.stopPropagation(),opts)
  window.addEventListener('keydown',e=>{
    if(!mode)return
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
  },{signal:ac.signal,capture:true})
  return ()=>{
-   observer.disconnect();ac.abort();detach();tools?.dispose();back?.dispose();cmds?.dispose();host.remove();style.remove()
+   observer.disconnect();markWatch.disconnect();document.querySelector('[data-puppy-mark]')?.remove();ac.abort();detach();tools?.dispose();back?.dispose();cmds?.dispose();host.remove();style.remove()
    if(typeof off==='function')off()
    for(const job of requests.values()){clearTimeout(job.timer);job.reject(Error('종료'))}
    requests.clear()
