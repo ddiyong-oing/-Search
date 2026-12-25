@@ -19,7 +19,20 @@ async function bookmarks(userId, req) {
   await spindle.userStorage.setJson(path, marks, {userId})
   return marks
 }
+const menuList = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 200).slice(0,60) : []
 spindle.onFrontendMessage(async (req, userId, session) => {
+  if (userId && session && typeof req?.token === 'string' && req.token.length <= 100) {
+    if (req.action === 'menu-load') {
+      const data = await spindle.userStorage.getJson('menu.json', {userId, fallback: null}).catch(() => null)
+      spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
+      return
+    }
+    if (req.action === 'menu-save') {
+      const {home, chat} = req.value || {}
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat)}, {userId}).catch(() => {})
+      return
+    }
+  }
   if (!userId || !session || !req || !/^[a-zA-Z0-9_-]{1,128}$/.test(req.chat || '') ||
       typeof req.token !== 'string' || req.token.length > 100) return
   const reply = data => spindle.sendToFrontend({token:req.token,...data},userId,{frontendSessionId:session})

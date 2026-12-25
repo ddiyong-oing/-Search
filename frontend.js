@@ -17,7 +17,8 @@ const paths = {
  edit:'<path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/>',
  back:'<path d="m14 5-7 7 7 7"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
- plus:'<path d="M12 4v16M4 12h16"/>'
+ plus:'<path d="M12 4v16M4 12h16"/>',
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'
 }
 const icon = name => '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'
 const dockSelector='[data-component="ChatView"] [data-spindle-mount="chat_top_dock"]'
@@ -111,6 +112,233 @@ function rangeOf(p,start=0,end=p.raw.length){
  r.setEnd(b.n,b.pos+end-b.start)
  return r
 }
+
+// ── 아이콘 메뉴 ───────────────────────────────────────────────
+// 루미버스 메뉴(서랍)에 실제로 떠 있는 탭을 읽어 아이콘과 이름을 그대로 보여주고,
+// 누르면 원래 탭을 대신 눌러 줍니다. 원래 탭을 찾지 못하면 아무것도 숨기지 않습니다.
+const DRAWER='[data-lumiverse-surface="viewport-drawer"]'
+const SETTINGS='@settings'
+const START={
+ home:['profile','loom','connections','personas','lorebook',SETTINGS],
+ chat:['profile','loom','connections','personas','lorebook','summary','branches',SETTINGS]
+}
+const GEAR='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'
+const toolboxPage=`
+html[data-puppy-menu] [class*="_drawerTab_"]{display:none!important}
+html[data-puppy-menu="home"] [data-component="LandingPageHeader"]>:is([class*="_logo_"],[class*="_headerActions_"]){display:none!important}
+puppy-bar{display:block;flex:1 1 auto;min-width:0;width:100%}
+puppy-pop{position:fixed;z-index:2147483500;top:0;left:0}
+[data-puppy-top]{display:none;position:absolute;right:20px;bottom:calc(var(--lcs-input-safe-zone,100px) + 56px);z-index:32;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;color:var(--ky-ink,var(--lumiverse-text));border:1px solid var(--ky-line,var(--lumiverse-border));background:color-mix(in srgb,var(--ky-page,var(--lumiverse-bg)) 50%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+[data-component="ScrollToBottom"]~[data-puppy-top]{display:flex}
+[data-select-mode] [data-puppy-top]{bottom:calc(var(--lcs-input-safe-zone,100px) + 90px)}
+`
+const toolboxSkin=`
+:host{--page:var(--tb-page,var(--lumiverse-bg-elevated,#fffdf9));--ink:var(--tb-ink,var(--lumiverse-text,#282421));--soft:var(--tb-body,var(--lumiverse-text-muted,#5f564f));--line:var(--tb-line,var(--lumiverse-border,#e4dbd2));--accent:var(--tb-copper,var(--lumiverse-primary,#98492f));--tint:color-mix(in srgb,var(--accent) 11%,transparent);letter-spacing:-.01em}
+*{box-sizing:border-box}[hidden]{display:none!important}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ic{display:flex;align-items:center;justify-content:center;height:22px;pointer-events:none}
+.ic svg,.ic img{width:21px;height:21px;display:block}
+.tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:14px;pointer-events:none}
+.bar{display:flex;align-items:center;margin:0 -8px 0 -6px}
+.bar nav{display:flex;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav button{flex:1 0 48px;max-width:72px;height:56px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink);border-radius:12px}
+.bar nav .tx{color:var(--soft)}
+.bar nav button:active{background:var(--tint)}
+.bar p{margin:0;padding:0 8px;height:56px;display:flex;align-items:center;font-size:13px;color:var(--soft)}
+.gear{flex:0 0 40px;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent);border-radius:50%}
+.pop{position:fixed;right:12px;width:min(300px,calc(100vw - 24px));display:flex;flex-direction:column;padding:10px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:color-mix(in srgb,var(--page) 72%,transparent);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 15%,transparent)}
+.head{flex:none;display:flex;align-items:center;justify-content:space-between;height:36px;padding-left:8px;margin-bottom:4px}
+.head b{font-size:14.5px;font-weight:600}
+.done{height:44px;padding:0 10px;font-size:14px;font-weight:600;color:var(--accent)}
+.hint{flex:none;margin:0 8px 8px;font-size:12px;line-height:17px;color:var(--soft)}
+.list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0}
+.list::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.grid+.grid{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.grid button{position:relative;height:62px;padding:0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:14px}
+.grid button:active{background:var(--tint)}
+.edit .grid button{color:var(--soft)}
+.edit .grid button[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:var(--line)}
+.no{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;font-weight:600;text-align:center}
+`
+function toolbox(ctx,onReady){
+ const page=node('style','',toolboxPage);document.head.append(page)
+ const bar=document.createElement('puppy-bar'),pop=document.createElement('puppy-pop')
+ const barRoot=bar.attachShadow({mode:'open'}),popRoot=pop.attachShadow({mode:'open'})
+ const strip=node('div','bar'),panel=node('section','pop')
+ barRoot.append(node('style','',toolboxSkin),strip)
+ popRoot.append(node('style','',toolboxSkin),panel);panel.hidden=true
+ const ac=new AbortController(),opts={signal:ac.signal}
+ const top=node('button');top.type='button';top.dataset.puppyTop=''
+ top.title='맨 위로';top.setAttribute('aria-label','맨 위로')
+ top.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7M12 19V5"/></svg>'
+ const nativeTop=()=>document.querySelector(dockSelector+' button[data-native-dock-action]')
+ top.onclick=()=>nativeTop()?.click()
+
+ // 고른 목록: 화면에는 바로 쓰고, 확장 저장소에도 남깁니다.
+ const clean=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.length<200))].slice(0,60):null
+ const read=v=>({home:clean(v?.home)||[...START.home],chat:clean(v?.chat)||[...START.chat]})
+ let picks,touched=false
+ try{picks=read(JSON.parse(localStorage.getItem('puppy-menu')||'null'))}catch{picks=read(null)}
+ const token='menu-'+Date.now()+'-'+Math.random().toString(36).slice(2)
+ const off=ctx.onBackendMessage(r=>{
+   if(r?.token!==token||!r.data||touched)return
+   picks=read(r.data);last='';sync()
+ })
+ try{ctx.sendToBackend({action:'menu-load',token})}catch{}
+ function save(){
+   touched=true
+   try{localStorage.setItem('puppy-menu',JSON.stringify(picks))}catch{}
+   try{ctx.sendToBackend({action:'menu-save',token:token+'-save',value:picks})}catch{}
+ }
+
+ // 끝의 번호는 확장을 다시 켤 때마다 바뀌므로 떼고 기억합니다.
+ const stable=id=>/^(spindle:.*:tab:.*):\d+$/.exec(id)?.[1]??id
+ function tabs(){
+   const drawer=document.querySelector(DRAWER)
+   if(!drawer)return []
+   const out=[],seen=new Set()
+   for(const b of drawer.querySelectorAll('button[data-tab-id]')){
+     const id=stable(b.dataset.tabId)
+     if(seen.has(id))continue
+     seen.add(id)
+     const label=b.querySelector('[class*="_tabLabel_"]')?.textContent.trim()
+     out.push({id,name:label||b.title||id,title:b.title||label||id,ext:b.className.includes('tabBtnExtension'),icon:b.firstElementChild,button:b})
+   }
+   const gear=[...drawer.querySelectorAll('[data-spindle-mount="sidebar"] button:not([data-tab-id])')].filter(b=>b.querySelector('svg.lucide-settings')&&!b.closest('[data-drawer-folder-slot]')).pop()
+   if(gear)out.push({id:SETTINGS,name:'설정',title:'설정',ext:false,icon:gear.firstElementChild,button:gear})
+   return out
+ }
+ function iconOf(tab){
+   const box=node('span','ic')
+   if(tab.icon)box.append(tab.icon.cloneNode(true))
+   return box
+ }
+ function go(id){
+   shut()
+   tabs().find(t=>t.id===id)?.button.click()
+ }
+ function cell(tab,fn){
+   const b=node('button');b.type='button';b.title=tab.title
+   b.append(iconOf(tab),node('span','tx',tab.name));b.onclick=fn
+   return b
+ }
+ const chosen=(where,all)=>picks[where].map(id=>all.find(t=>t.id===id)).filter(Boolean)
+ function gearButton(fn){
+   const b=node('button','gear');b.type='button';b.innerHTML=GEAR
+   b.title='보여줄 아이콘 고르기';b.setAttribute('aria-label',b.title);b.onclick=fn
+   return b
+ }
+ function drawBar(all){
+   const nav=node('nav'),show=chosen('home',all),x=strip.querySelector('nav')?.scrollLeft||0
+   nav.setAttribute('aria-label','바로가기')
+   for(const t of show)nav.append(cell(t,()=>go(t.id)))
+   if(!show.length)nav.append(node('p','','톱니를 눌러 아이콘을 골라줘'))
+   strip.replaceChildren(nav,gearButton(()=>opened==='home'?shut():open('home',true,bar)))
+   nav.scrollLeft=x
+ }
+
+ let opened='',editing=false,anchor=null
+ function shut(){opened='';editing=false;anchor=null;panel.hidden=true;panel.replaceChildren()}
+ function place(){
+   if(!anchor?.isConnected){shut();return}
+   const y=Math.max(8,anchor.getBoundingClientRect().bottom+6),h=window.visualViewport?.height||innerHeight
+   panel.style.top=y+'px';panel.style.maxHeight=Math.max(180,h-y-16)+'px'
+ }
+ function open(where,edit,from){
+   opened=where;editing=edit;anchor=from
+   const view=document.querySelector('[data-component="ChatView"]'),style=view&&getComputedStyle(view)
+   for(const key of ['page','ink','body','line','copper']){
+     const color=style?.getPropertyValue('--ky-'+key).trim()
+     if(color&&CSS.supports('color',color))pop.style.setProperty('--tb-'+key,color)
+     else pop.style.removeProperty('--tb-'+key)
+   }
+   panel.hidden=false;drawPanel();place()
+ }
+ function drawPanel(){
+   const all=tabs(),y=panel.querySelector('.list')?.scrollTop||0
+   panel.classList.toggle('edit',editing)
+   panel.setAttribute('aria-label',editing?'보여줄 아이콘':'메뉴')
+   const head=node('div','head'),list=node('div','list')
+   head.append(node('b','',editing?'보여줄 아이콘':'메뉴'))
+   if(editing){
+     const done=node('button','done','완료');done.type='button'
+     done.onclick=()=>{if(opened==='chat'){editing=false;drawPanel()}else shut()}
+     head.append(done)
+   }else head.append(gearButton(()=>{editing=true;drawPanel()}))
+   const groups=editing?[all.filter(t=>!t.ext),all.filter(t=>t.ext)]:[chosen(opened,all)]
+   for(const group of groups){
+     if(!group.length)continue
+     const grid=node('div','grid')
+     for(const t of group){
+       if(!editing){grid.append(cell(t,()=>go(t.id)));continue}
+       const rank=chosen(opened,all).findIndex(x=>x.id===t.id)
+       const b=cell(t,()=>{
+         const list=picks[opened]
+         picks[opened]=list.includes(t.id)?list.filter(x=>x!==t.id):[...list,t.id]
+         save();drawPanel();if(opened==='home')drawBar(tabs())
+       })
+       b.setAttribute('aria-pressed',String(rank>=0))
+       if(rank>=0)b.append(node('span','no',String(rank+1)))
+       grid.append(b)
+     }
+     list.append(grid)
+   }
+   panel.replaceChildren(head)
+   if(editing)panel.append(node('p','hint','누른 순서대로 놓여요.'))
+   else if(!chosen(opened,all).length)list.append(node('p','hint','톱니를 눌러 아이콘을 골라줘'))
+   panel.append(list);list.scrollTop=y
+ }
+ window.addEventListener('pointerdown',e=>{
+   if(!opened)return
+   const path=e.composedPath()
+   if(!path.includes(pop)&&!path.includes(bar)&&!path.includes(menu))shut()
+ },{capture:true,signal:ac.signal})
+ window.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'){e.preventDefault();e.stopPropagation();shut()}},{capture:true,signal:ac.signal})
+ window.addEventListener('resize',()=>opened&&place(),opts)
+ popRoot.addEventListener('keydown',e=>e.stopPropagation(),opts)
+
+ const menu=button('메뉴','menu',()=>opened==='chat'?shut():open('chat',false,menu))
+
+ let last='',ready=false,frame=0
+ function sync(){
+   const all=tabs(),usable=all.some(t=>!t.ext&&t.id!==SETTINGS)&&all.some(t=>t.id===SETTINGS)
+   const header=document.querySelector('[data-component="LandingPageHeader"]')
+   const inner=document.querySelector('[data-component="ChatView"] [data-lumiverse-surface="chat-column-inner"]')
+   const sign=all.map(t=>[t.id,t.name,t.icon?.outerHTML.length].join('\u0001')).join('\u0002')
+   if(header&&usable){
+     if(bar.parentElement!==header)header.append(bar)
+     if(sign!==last)drawBar(all)
+   }else bar.remove()
+   if(inner&&usable&&nativeTop()){if(top.parentElement!==inner)inner.append(top)}
+   else top.remove()
+   if(usable&&!pop.isConnected)document.body.append(pop)
+   if(opened&&(!anchor?.isConnected||!usable))shut()
+   else if(opened&&sign!==last)drawPanel()
+   last=sign
+   // 새 메뉴가 실제로 화면에 있을 때만 원래 버튼을 숨깁니다.
+   const state=bar.isConnected?'home':menu.isConnected?'chat':''
+   const root=document.documentElement
+   if(state){if(root.dataset.puppyMenu!==state)root.dataset.puppyMenu=state}
+   else if('puppyMenu' in root.dataset)delete root.dataset.puppyMenu
+   if(ready!==usable){ready=usable;onReady()}
+ }
+ const observer=new MutationObserver(()=>{frame||=requestAnimationFrame(()=>{frame=0;sync()})})
+ observer.observe(document.body,{childList:true,subtree:true})
+ sync()
+ return {
+   menu,sync,get ready(){return ready},
+   dispose(){
+     observer.disconnect();cancelAnimationFrame(frame);ac.abort();shut()
+     delete document.documentElement.dataset.puppyMenu
+     for(const el of [page,bar,pop,top,menu])el.remove()
+     if(typeof off==='function')off()
+   }
+ }
+}
+
 export function setup(ctx){
  const ac=new AbortController(), opts={signal:ac.signal}
  const host=node('div'),root=host.attachShadow({mode:'open'})
@@ -169,8 +397,10 @@ export function setup(ctx){
  }
  const find=button('대화 검색','search',()=>{close();syncPalette(host,dock?.closest('[data-component="ChatView"]'));search(true)})
  const book=button('책갈피','bookmark',()=>{close();syncPalette(host,dock?.closest('[data-component="ChatView"]'));library()})
+ // 아이콘 메뉴에 문제가 생겨도 검색과 책갈피는 그대로 동작합니다.
+ let tools=null
  function detach(){
-   close();find.remove();book.remove()
+   close();find.remove();book.remove();tools?.menu.remove()
    group?.querySelectorAll('[data-cream-hide]').forEach(el=>el.removeAttribute('data-cream-hide'))
  }
  function mount(){
@@ -182,21 +412,26 @@ export function setup(ctx){
    const arrow=g.querySelector('button[data-native-dock-action],button:has(.lucide-arrow-up)')
    const sample=arrow||g.querySelector('button:not([data-cream-icon])')
    for(const b of g.querySelectorAll(':scope > button:not([data-cream-icon])')){
-     const hide=b.matches(':has(.lucide-list-checks),:has(.lucide-list),[aria-label="메시지 선택"],[aria-label="메시지 탐색"]')&&b.getAttribute('aria-pressed')!=='true'
+     const hide=b.matches(':has(.lucide-list-checks),:has(.lucide-list),[aria-label="메시지 선택"],[aria-label="메시지 탐색"]')&&b.getAttribute('aria-pressed')!=='true'||b===arrow&&!!tools?.ready
      b.toggleAttribute('data-cream-hide',hide)
    }
-   for(const b of [find,book]){
+   const menu=tools?.ready?tools.menu:null
+   if(!menu)tools?.menu.remove()
+   for(const b of [find,menu,book]){
+     if(!b)continue
      b.dataset.creamIcon=''
      b.className=sample?.className||''
    }
    if(arrow){
      if(arrow.previousElementSibling!==find)arrow.before(find)
-     if(arrow.nextElementSibling!==book)arrow.after(book)
-   }else if(!g.contains(find)||!g.contains(book))g.append(find,book)
+     if(menu&&arrow.nextElementSibling!==menu)arrow.after(menu)
+     if((menu||arrow).nextElementSibling!==book)(menu||arrow).after(book)
+   }else if(!g.contains(find)||!g.contains(book)||menu&&!g.contains(menu))g.append(...[find,menu,book].filter(Boolean))
  }
  const observer=new MutationObserver(mount)
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-spindle-scope','aria-pressed']})
  mount()
+ try{tools=toolbox(ctx,()=>queueMicrotask(mount));mount();tools.sync()}catch(e){console.warn('[버니 툴박스] 아이콘 메뉴를 켜지 못했어요',e)}
  const exit=()=>button('닫기','close',close)
  const note=t=>node('div','note',t)
  function jump(item,term='',feedback){
@@ -445,7 +680,7 @@ export function setup(ctx){
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
  },{signal:ac.signal,capture:true})
  return ()=>{
-   observer.disconnect();ac.abort();detach();host.remove();style.remove()
+   observer.disconnect();ac.abort();detach();tools?.dispose();host.remove();style.remove()
    if(typeof off==='function')off()
    for(const job of requests.values()){clearTimeout(job.timer);job.reject(Error('종료'))}
    requests.clear()

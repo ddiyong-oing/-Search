@@ -1,8 +1,8 @@
 {
-  "name": "북마크·검색",
+  "name": "버니 툴박스",
   "identifier": "cream_search_bookmarks",
-  "version": "1.0.4",
-  "description": "채팅방 전체 문단 검색과 메시지별 책갈피",
+  "version": "1.1.0",
+  "description": "아이콘 메뉴 모음, 대화 검색, 메시지별 책갈피",
   "author": "ddiyong-oing",
   "permissions": [
     "chat_mutation"
