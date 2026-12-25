@@ -130,7 +130,8 @@ const GROUPS=[
  {title:'꾸미기',ids:['create','imagegen','wallpaper','theme']},
  {title:'확장과 설정',ids:['spindle']}
 ]
-const FACE='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10C1 0 10-2 11 9h2C15-2 22 1 16 10 27 20 8 24 4 17q-2-4 4-7M9 14v.5m6-.5v.5M12 16h.1"/></svg>'
+// 테마가 --pb-hat 을 켜면 산타 모자를 씁니다.
+const FACE='<svg style="overflow:visible" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10C1 0 10-2 11 9h2C15-2 22 1 16 10 27 20 8 24 4 17q-2-4 4-7M9 14v.5m6-.5v.5M12 16h.1"/><g stroke-width="1.3" style="display:var(--pb-hat,none)"><path d="M11.4 7.9C12.2 3.2 15 .7 18.300 1.100c2.300.3 3.900 2 4.300 4.300-1-.7-1.800-.9-2.600-.6l.5 5.100Z" fill="#c23434" stroke="#a82a2a"/><path d="M10.900 7.300l10 2.200a1.350 1.350 0 0 1-.6 2.600l-10-2.200a1.350 1.350 0 0 1 .6-2.600Z" fill="#fff" stroke="#d3b9ae" stroke-width="1"/><circle cx="22.700" cy="6.600" r="1.700" fill="#fff" stroke="#d3b9ae" stroke-width="1"/></g></svg>'
 const PIN='<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'
 const PICKER='html[data-puppy-skin] [role="dialog"]:has(>[class*="_searchRow_"]):has(>[class*="_header_"]>[class*="_headerActions_"]>[class*="_count_"])'
 const MANAGE='html[data-puppy-skin] [role="dialog"]:has(>[class*="_header_"]>[class*="_headerLeft_"]):has(>[class*="_searchRow_"])'
@@ -1639,10 +1640,10 @@ html[data-puppy-skin] [data-puppy-type]{order:-30;position:relative;isolation:is
 html[data-puppy-skin] [data-puppy-type]::before{content:"";position:absolute;z-index:-1;inset:6.5px 4px;border:1px solid var(--ky-line,var(--pb-line));border-radius:50px}
 html[data-puppy-skin] [data-puppy-type]:active::before,html[data-puppy-skin] [data-puppy-tools] [data-puppy-type][aria-expanded=true]::before{background:var(--pb-card)}
 html[data-puppy-skin] [data-puppy-type=next]{position:absolute;z-index:3;bottom:5px;color:var(--pb-accent)}
-html[data-puppy-skin] [data-puppy-type=next][hidden],html[data-puppy-skin] [data-puppy-tools] [data-puppy-type=next]{display:none}
+html[data-puppy-skin] [data-component="InputArea"][data-puppy-tools]>div:has(>[data-spindle-mount="chat_actions"]>[data-puppy-type]):has(>[data-spindle-mount="chat_actions"]){max-width:calc(100% - 86px)}
 html[data-puppy-skin] [data-puppy-type] svg{width:14px;height:14px}
 html[data-puppy-skin] [data-puppy-type][aria-expanded]{color:var(--pb-accent)}
-html[data-puppy-skin] [data-puppy-type][aria-expanded] svg{width:17px;height:17px}
+html[data-puppy-skin] :is([data-puppy-type=next],[data-puppy-type][aria-expanded]) svg{width:17px;height:17px}
 html[data-puppy-skin] [data-component="InputArea"]:not([data-puppy-tools]) :has(>[data-spindle-mount="chat_actions"]>[data-puppy-type])>[data-composer-action]:not([data-composer-action="connections"])>*,
 html[data-puppy-skin] [data-component="InputArea"] :has(>[data-spindle-mount="chat_actions"]>[data-puppy-type])>[data-composer-pinned],
 html[data-puppy-skin] [data-component="InputArea"] [data-spindle-mount="chat_actions"]:has(>[data-puppy-type])>:not([data-puppy-type]),
@@ -1749,8 +1750,8 @@ function commands(ctx){
    const put=()=>{if(box()===t&&document.activeElement===t)t.setSelectionRange(caret,caret)}
    put();requestAnimationFrame(put)
  }
- const typeKeys=[['별표','M12 5v14M6 8.500l12 7M18 8.500l-12 7',()=>typeKey('*')],['따옴표','M9.800 7v4.600M14.200 7v4.600',()=>typeKey('"')],['도구 펼치기','',()=>unfold(!area()?.hasAttribute('data-puppy-tools'))],['다음 줄로','M19 6v6.500a2 2 0 0 1-2 2H5.500M9.500 10.500l-4 4 4 4',nextLine]].map(([name,d,run])=>{
-   const b=node('button');b.type='button';b.dataset.puppyType='';b.setAttribute('aria-label',name);b.innerHTML=d?keyIcon(d,2):FACE
+ const typeKeys=[['별표','M12 5v14M6 8.500l12 7M18 8.500l-12 7',()=>typeKey('*')],['따옴표','M9.800 7v4.600M14.200 7v4.600',()=>typeKey('"')],['도구 펼치기','M15.300 8.700c2.100 2.100 1.200 4.700-1.400 6.700L5.200 20.700c-1.200.7-2.600-.7-1.900-1.900L8.600 10.100c2-2.600 4.600-3.500 6.700-1.400ZM15.300 8.700C14.600 6 15.300 4 17 3M15.300 8.700c2.700.7 4.700 0 5.700-1.700M15.300 8.700l4.200-4.200M9.700 11.600l2 2M6.900 15.700l1.500 1.500',()=>unfold(!area()?.hasAttribute('data-puppy-tools'))],['다음 줄로','',nextLine]].map(([name,d,run])=>{
+   const b=node('button');b.type='button';b.dataset.puppyType='';b.setAttribute('aria-label',name);b.innerHTML=d?keyIcon(d,name==='도구 펼치기'?1.8:2):FACE
    // 누르는 동안 입력창이 포커스를 잃으면 키보드가 내려갑니다.
    for(const t of ['pointerdown','mousedown'])b.addEventListener(t,e=>{e.preventDefault();e.stopPropagation()})
    b.onclick=e=>{e.stopPropagation();run()};return b
@@ -1759,7 +1760,7 @@ function commands(ctx){
  function unfold(on){
    const a=area(),more=typeKeys[2];if(!a)return
    if(!on)active()?.click()
-   a.toggleAttribute('data-puppy-tools',on);more.setAttribute('aria-label',on?'도구 접기':'도구 펼치기');more.setAttribute('aria-expanded',String(on))
+   a.toggleAttribute('data-puppy-tools',on);placeKeys();more.setAttribute('aria-label',on?'도구 접기':'도구 펼치기');more.setAttribute('aria-expanded',String(on))
    const bar=tools();if(bar)bar.scrollLeft=0
  }
  document.addEventListener('pointerdown',e=>{if(e.target===box()&&area()?.hasAttribute('data-puppy-tools')&&!active())unfold(false)},opts)
@@ -1768,11 +1769,10 @@ function commands(ctx){
    const slot=tools()?.querySelector(':scope>[data-spindle-mount="chat_actions"]')
    if(slot&&typeKeys[0].parentElement!==slot){slot.prepend(...typeKeys);unfold(false)}
    if(!slot)return
-   // 글이 있을 때만 모델 버튼 바로 왼쪽에 둡니다.
-   const key=typeKeys[3],off=!box()?.value.trim();if(key.hidden!==off)key.hidden=off
+   // 모델 버튼 바로 왼쪽에 둡니다. 모델 버튼이 숨으면 그 자리로 갑니다.
+   const key=typeKeys[3]
    const a=area(),model=a.querySelector('[data-composer-action="connections"]>button[title]'),q=model?.getBoundingClientRect(),z=a.getBoundingClientRect(),scale=z.width/(a.offsetWidth||1)||1
-   if(q&&!q.width)return
-   const right=(q?Math.round((z.right-q.left)/scale-a.clientLeft+4):56)+'px'
+   const right=(q?.width?Math.round((z.right-q.left)/scale-a.clientLeft+4):56)+'px'
    if(key.style.right!==right)key.style.right=right
  }
  function hush(t){const p=t.parentElement;if(!p||hushed)return;hushed=p;p.style.setProperty('height',p.offsetHeight+'px','important');p.dataset.puppyHush=''}
