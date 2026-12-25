@@ -462,7 +462,219 @@ nav p{margin:0;padding:0 8px;height:58px;display:flex;align-items:center;font-si
 .edit .grid button[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:var(--line)}
 .no{position:absolute;top:2px;right:2px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--accent);color:#fff;font-size:9px;line-height:14px;font-weight:600;text-align:center}
 `
-function toolbox(ctx,onReady){
+const ledgerSkin=`
+:host{display:block;position:fixed;inset:0;z-index:10500;--card:var(--pb-card,var(--lumiverse-fill-subtle,#f5eee6));color:var(--ink);--page:var(--tb-page,var(--pb-page,var(--lumiverse-bg-elevated,#fffdf9)));--ink:var(--tb-ink,var(--pb-ink,var(--lumiverse-text,#282421)));--soft:var(--tb-body,var(--pb-body,var(--lumiverse-text-muted,#5f564f)));--line:var(--tb-line,var(--pb-line,var(--lumiverse-border,#e4dbd2)));--accent:var(--tb-copper,var(--pb-accent,var(--lumiverse-primary,#836953)));--tint:color-mix(in srgb,var(--accent) 11%,transparent);letter-spacing:-.01em}
+*{box-sizing:border-box}[hidden]{display:none!important}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--app-interactive-safe-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--lumiverse-modal-backdrop,rgba(40,34,30,.38));animation:in .15s ease-out}
+.book{display:flex;flex-direction:column;width:100%;max-width:560px;height:min(780px,100%);overflow:hidden;border-radius:24px;background:var(--page);font-variant-numeric:tabular-nums;box-shadow:0 18px 44px color-mix(in srgb,var(--ink) 24%,transparent)}
+header{flex:none;display:flex;align-items:center;padding:16px 8px 12px 20px;border-bottom:1px solid var(--line)}
+header>div{flex:1;min-width:0}h1{margin:0;font-size:19px;line-height:26px;font-weight:600}
+header p{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+main::-webkit-scrollbar{display:none}main>*{flex:none}
+.tabs{display:flex;height:40px;padding:3px;border-radius:13px;background:var(--card)}
+.tabs button{flex:1;border-radius:10px;font-size:13.5px;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--page);font-weight:600;color:var(--ink)}
+.top{position:relative;display:flex;align-items:center;padding:2px 4px 0}
+.top p{margin:0;font-size:13px;line-height:18px;color:var(--soft)}
+.top strong{display:block;margin-top:1px;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.02em}
+.top>div{flex:1}
+.hold{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
+.hold svg{position:relative;width:20px;height:20px;pointer-events:none}
+.hold .ring{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg)}
+.ring circle{stroke-dasharray:120;stroke-dashoffset:120;opacity:0;transition:stroke-dashoffset .12s linear}
+.hold.down .ring circle{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .6s linear}
+.sum{position:absolute;z-index:2;right:4px;bottom:54px;height:40px;padding:0 15px;display:flex;align-items:center;gap:7px;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
+.sum::after{content:"";position:absolute;right:17px;bottom:-4px;width:10px;height:10px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.sum b{font-weight:600}
+.bars{height:64px;margin:0 4px;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid var(--line)}
+.bars i{flex:1 1 0;max-width:30px;min-height:3px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--accent) 45%,var(--page))}
+.bars i:last-child{background:var(--accent)}
+.sub{display:flex;align-items:center;margin-top:2px;padding-left:4px;font-size:14px;font-weight:600}
+.sub span{flex:1}
+.sub button{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:11px;color:var(--soft);font-size:12.5px;font-weight:400}
+.list{overflow:hidden;border:1px solid var(--line);border-radius:14px}
+.day{display:flex;align-items:center;height:40px;padding:0 16px;background:var(--card);font-size:13.5px;font-weight:600}
+.day span{flex:1}.day small{font-size:13px;font-weight:400;color:var(--soft)}
+.turn+.turn,.day+.turn{border-top:1px solid var(--line)}
+.turn.open{background:color-mix(in srgb,var(--card) 50%,transparent)}
+.row{display:flex;align-items:center;gap:12px;width:100%;height:64px;padding:0 16px;text-align:left}
+.row>span{flex:1;min-width:0}.row em,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row em{font-style:normal;font-size:14px;line-height:20px}.row small{margin-top:2px;font-size:12px;line-height:17px;color:var(--soft)}
+.row b{flex:none;font-size:16px;font-weight:600}
+.more{padding:0 16px 14px}.more p{display:flex;align-items:center;height:28px;margin:0;font-size:13px;color:var(--soft)}.more p span{flex:1}.more p b{font-weight:400;color:var(--ink)}
+.go,.next{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--page);font-size:13px}.go{margin-top:8px}
+.none{padding:44px 20px;text-align:center;font-size:14px;line-height:22px;color:var(--soft)}
+@keyframes in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.dim{animation:none}}
+`
+// ── 버니 가계부 ───────────────────────────────────────────────
+// 답장에 같이 저장된 실제 청구액만 모읍니다. 한 답장이 한 턴이고, 다시 생성한 것까지 더합니다.
+const LEDGER='@ledger',KEEP=3000
+function ledger(ctx,visit){
+ const ac=new AbortController(),opts={signal:ac.signal},obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
+ const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null
+ // turns: 메시지 → {c:채팅, w:캐릭터, t:첫 문장, s:{받은 시각:[달러, 환율, 입력, 출력, 모델]}}
+ let turns={},ready=false,seen=new Map(),fx=null,asking=0,scanned=''
+ const token='led-'+Date.now()+'-'+Math.random().toString(36).slice(2)
+ try{fx=JSON.parse(localStorage.getItem('puppy-fx')||'null')}catch{}
+ const key=(stamp,v)=>stamp+'|'+v[0]+'|'+v[2]+'|'+v[3]
+ function put(id,e){turns[id]=e;for(const [k,v] of Object.entries(e.s))seen.set(key(k,v),id)}
+ const off=ctx.onBackendMessage(r=>{
+   if(r?.token!==token||ready)return
+   ready=true
+   for(const [id,e] of Object.entries(obj(r.data)))if(e?.s&&typeof e.s==='object')put(id,e)
+   scan();if(host)draw()
+ })
+ const ask=()=>{if(!ready)try{ctx.sendToBackend({action:'led-load',token})}catch{}}
+ ask();setTimeout(ask,4000)
+ async function rate(){
+   if(fx?.rate&&Date.now()-fx.at<432e5||Date.now()-asking<6e5)return
+   asking=Date.now()
+   try{
+     const r=await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=KRW',{credentials:'omit',signal:ac.signal}),v=num((await r.json())?.rates?.KRW)
+     if(v){fx={rate:v,at:Date.now()};try{localStorage.setItem('puppy-fx',JSON.stringify(fx))}catch{};if(host)draw()}
+   }catch{}
+ }
+ const snippet=t=>{
+   const lines=plain(String(t||'').replace(/<(think|thinking)>[\s\S]*?<\/\1>/gi,'')).split(/\n+/).map(x=>x.trim()).filter(Boolean)
+   return (lines.find(x=>!/^[›>#|\-=─✦]|[┆┊│]/.test(x)&&x.length>5)||lines[0]||'').slice(0,70)
+ }
+ function scan(){
+   if(!ready)return
+   const chat=ctx.getActiveChat?.()?.chatId
+   if(!chat)return
+   let list=[];try{list=ctx.messages?.getRecent?.(scanned===chat?6:200)||[]}catch{return}
+   const fresh={}
+   for(const m of list){
+     if(m.chat_id!==chat||m.is_user||!m.id)continue
+     const x=obj(m.extra),n=Math.max(1,m.swipe_dates?.length||0),old=turns[m.id],add={}
+     for(let i=0;i<n;i++){
+       const pick=k=>obj(Array.isArray(x[k+'BySwipe'])&&x[k+'BySwipe'][i]||(i===(m.swipe_id||0)?x[k]:null))
+       const u=pick('usage'),raw=obj(u.provider_raw),model=pick('generationMetrics').model,stamp=num(m.swipe_dates?.[i])||num(m.send_date)||num(m.created_at)
+       if(!stamp||!model||num(u.prompt_tokens)===null)continue
+       let usd=num(raw.cost)
+       // 자기 키를 연결해 쓰면 cost 는 수수료뿐이라, 실제 요금을 더합니다.
+       if(usd!==null&&raw.is_byok===true)usd+=num(obj(raw.cost_details).upstream_inference_cost)||0
+       const at=Math.round(stamp<1e12?stamp*1000:stamp),v=[usd,null,num(u.prompt_tokens),num(u.completion_tokens)||0,String(model).slice(0,120)],had=old?.s[at]
+       // 갈라져 나온 채팅에 복사된 답장은 한 번만 셉니다. 이어쓰기로 늘어난 금액은 새로 고칩니다.
+       if(had?had[0]===v[0]&&had[3]===v[3]:seen.has(key(at,v)))continue
+       v[1]=had?.[1]||fx?.rate||null;add[at]=v
+     }
+     if(!Object.keys(add).length)continue
+     const e={c:chat,w:String(m.name||old?.w||'').slice(0,60),t:snippet(m.content)||old?.t||'',s:{...old?.s,...add}}
+     put(m.id,e);fresh[m.id]=e
+   }
+   if(list.length)scanned=chat
+   if(Object.keys(fresh).length){rate();try{ctx.sendToBackend({action:'led-add',token:token+'-add',value:fresh})}catch{};if(host)draw()}
+ }
+ const clock=setInterval(()=>{if(!document.hidden)scan()},4000)
+
+ let host=null,root=null,all=false,dear=false,openId='',shown=60
+ const comma=n=>n.toLocaleString('en-US')
+ const money=(won,usd)=>won===null?usd===null?'-':'$'+usd.toFixed(3):'₩'+comma(won>0&&won<1?Math.round(won*10)/10:Math.round(won))
+ const nice=m=>{
+   const t=m.slice(m.lastIndexOf('/')+1).replace(/\[[^\]]*\]$|:[\w-]+$/g,''),c=/^claude-([a-z]+)-([\d.]+)/.exec(t),g=/^gemini-[\d.]+-([a-z]+)$/.exec(t)
+   if(g&&!/^(pro|flash|ultra|nano)$/.test(g[1]))return g[1][0].toUpperCase()+g[1].slice(1)
+   return c?c[1][0].toUpperCase()+c[1].slice(1)+' '+c[2]:t.replace(/[-_]+/g,' ').replace(/(^|\s)[a-z]/g,x=>x.toUpperCase()).slice(0,28)
+ }
+ function view(){
+   const chat=ctx.getActiveChat?.()?.chatId||''
+   return Object.entries(turns).filter(([,e])=>all||e.c===chat).map(([id,e])=>{
+     const parts=Object.entries(e.s).sort((a,b)=>a[0]-b[0]),paid=parts.map(p=>p[1]).filter(v=>v[0]!==null),usd=paid.length?paid.reduce((a,v)=>a+v[0],0):null
+     const won=paid.length&&paid.every(v=>v[1]||fx?.rate)?paid.reduce((a,v)=>a+v[0]*(v[1]||fx.rate),0):null
+     return {id,here:e.c===chat,who:e.w,text:e.t,at:+parts[parts.length-1][0],model:nice(parts[parts.length-1][1][4]),n:parts.length,usd,won,in:parts.reduce((a,p)=>a+p[1][2],0),out:parts.reduce((a,p)=>a+p[1][3],0)}
+   }).sort((a,b)=>b.at-a.at)
+ }
+ const CLOCK=new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minute:'2-digit'}),DAY=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric'})
+ const dayOf=t=>{const d=new Date(t),n=new Date(),gap=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return gap===0?'오늘':gap===1?'어제':(d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'년 ')+DAY.format(d)}
+ const line=d=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+ const press=(cls,label,fn)=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b}
+ function holder(paid){
+   const box=node('button','hold');box.type='button';box.setAttribute('aria-label','합계 보기, 꾹 누르고 있기')
+   box.innerHTML='<svg class="ring" aria-hidden="true" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'+FACE
+   let timer=0,tip=null
+   const up=()=>{clearTimeout(timer);box.classList.remove('down');tip?.remove();tip=null}
+   const down=()=>{up();box.classList.add('down');timer=setTimeout(()=>{
+     const won=paid.every(x=>x.won!==null)?paid.reduce((a,x)=>a+x.won,0):null
+     tip=node('div','sum');tip.setAttribute('role','status');tip.append(node('span','','총 '+comma(paid.length)+'턴'),node('b','',money(won,paid.reduce((a,x)=>a+x.usd,0))));box.parentElement?.append(tip)
+   },600)}
+   box.addEventListener('pointerdown',e=>{if(e.button===0){try{box.setPointerCapture(e.pointerId)}catch{};down()}})
+   for(const t of ['pointerup','pointercancel','lostpointercapture','blur'])box.addEventListener(t,up)
+   box.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down()}});box.addEventListener('keyup',up)
+   box.addEventListener('contextmenu',e=>e.preventDefault())
+   return box
+ }
+ // 창을 닫으면 뒤로가기 기록이 하나 줄어듭니다. 그게 끝난 뒤에 답장으로 옮깁니다.
+ function leave(id){
+   const depth=()=>+history.state?.puppyBack||0,before=depth();let left=20
+   close()
+   const wait=()=>{if(before&&depth()>=before&&left-->0)setTimeout(wait,60);else setTimeout(()=>visit(id),before?150:0)}
+   wait()
+ }
+ function turnRow(x){
+   const box=node('div','turn'+(openId===x.id?' open':'')),b=press('row','',()=>{openId=openId===x.id?'':x.id;draw()}),mid=node('span')
+   mid.append(node('em','',x.text||'(내용 없음)'),node('small','',[all?/^[가-힣]{2,}\s/.test(x.who)?x.who.split(/\s+/)[0]:x.who:'',(dear?dayOf(x.at)+' ':'')+CLOCK.format(x.at),x.model,x.n>1?x.n+'번 생성':''].filter(Boolean).join(' · ')))
+   b.append(mid,node('b','',money(x.won,x.usd)));b.setAttribute('aria-expanded',String(openId===x.id));box.append(b)
+   if(openId===x.id){
+     const more=node('div','more')
+     for(const [k,v] of [['입력',comma(x.in)+' 토큰'],['출력',comma(x.out)+' 토큰'],...(x.n>1?[['다시 생성한 것까지',x.n+'번 합친 금액']]:[]),...(x.usd===null?[['금액','청구액 기록이 없어요']]:[])]){const p=node('p');p.append(node('span','',k),node('b','',v));more.append(p)}
+     if(x.here){const g=press('go','이 답장으로 가기',()=>leave(x.id));g.insertAdjacentHTML('beforeend',line('M9 6l6 6-6 6').replace(/20/g,'14'));more.append(g)}
+     box.append(more)
+   }
+   return box
+ }
+ function draw(){
+   if(!root)return
+   const main=root.querySelector('main'),y=main.scrollTop,list=view(),paid=list.filter(x=>x.usd!==null)
+   root.querySelector('header p').textContent=all?'모든 채팅':list[0]?.who||'이 채팅'
+   const tabs=node('div','tabs');tabs.setAttribute('role','tablist')
+   for(const [label,v] of [['이 채팅',false],['전체',true]]){const b=press('',label,()=>{all=v;openId='';shown=60;draw();main.scrollTop=0});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(all===v));tabs.append(b)}
+   if(!list.length){main.replaceChildren(tabs,node('p','none',ready?'아직 기록이 없어요.\n답장을 받으면 여기에 한 턴씩 쌓여요.':'기록을 불러오는 중이에요.'));main.lastChild.style.whiteSpace='pre-line';return}
+   const out=[tabs]
+   if(paid.length){
+     const top=node('div','top'),left=node('div'),ok=paid.every(x=>x.won!==null),sum=k=>paid.reduce((a,x)=>a+x[k],0)
+     left.append(node('p','','한 턴 평균'),node('strong','',money(ok?sum('won')/paid.length:null,sum('usd')/paid.length)));top.append(left,holder(paid))
+     const bars=node('div','bars'),last=paid.slice(0,24).reverse(),max=Math.max(...last.map(x=>x.usd))||1
+     bars.setAttribute('role','img');bars.setAttribute('aria-label','최근 턴마다 나온 금액, 오른쪽이 최신')
+     for(const x of last){const i=node('i');i.style.height=Math.round(x.usd/max*60)+'px';bars.append(i)}
+     out.push(top,bars)
+   }
+   const sub=node('div','sub');sub.append(node('span','','턴별 기록'),press('',dear?'비싼 순':'최신순',()=>{dear=!dear;openId='';shown=60;draw()}));out.push(sub)
+   const rows=dear?[...list].sort((a,b)=>(b.usd??-1)-(a.usd??-1)):list,cut=rows.slice(0,shown)
+   if(all&&!dear){
+     const days=new Map(),count=new Map();for(const x of rows){const d=dayOf(x.at);count.set(d,(count.get(d)||0)+1)}
+     for(const x of cut){const d=dayOf(x.at);if(!days.has(d)){const box=node('div','list'),h=node('div','day');h.append(node('span','',d),node('small','',count.get(d)+'턴'));box.append(h);days.set(d,box);out.push(box)}days.get(d).append(turnRow(x))}
+   }else{const box=node('div','list');for(const x of cut)box.append(turnRow(x));out.push(box)}
+   if(rows.length>shown)out.push(press('next','더 보기',()=>{shown+=100;draw()}))
+   main.replaceChildren(...out);main.scrollTop=y
+ }
+ function open(){
+   if(host)return
+   host=document.createElement('puppy-book');host.dataset.modal='puppy-book';root=host.attachShadow({mode:'open'})
+   const dim=node('div','dim'),book=node('section','book'),head=node('header'),title=node('div'),x=press('x','',close)
+   book.setAttribute('role','dialog');book.setAttribute('aria-modal','true');book.setAttribute('aria-label','버니 가계부')
+   x.setAttribute('aria-label','닫기');x.innerHTML=line('M6 6l12 12M18 6 6 18');title.append(node('h1','','버니 가계부'),node('p'));head.append(title,x)
+   book.append(head,node('main'));dim.append(book);root.append(node('style','',ledgerSkin),dim)
+   dim.addEventListener('click',e=>{if(e.target===dim)close()})
+   // 뒤로가기로 닫을 때는 바깥쪽 상자에 직접 신호가 옵니다.
+   host.addEventListener('click',e=>{if(e.composedPath()[0]===host)close()})
+   root.addEventListener('keydown',e=>e.stopPropagation())
+   all=!ctx.getActiveChat?.()?.chatId||!document.querySelector('[data-component="ChatView"]');dear=false;openId='';shown=60
+   document.body.append(host);scanned='';ask();rate();scan();draw()
+ }
+ function close(){host?.remove();host=null;root=null}
+ window.addEventListener('keydown',e=>{if(host&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}},{capture:true,...opts})
+ const icon=node('span');icon.style.cssText='display:inline-flex;width:20px;height:20px'
+ icon.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>'
+ return {tab:{id:LEDGER,name:'가계부',title:'버니 가계부',ext:true,icon,button:{click:open}},dispose(){ac.abort();clearInterval(clock);close();if(typeof off==='function')off()}}
+}
+function toolbox(ctx,onReady,visit){
+ const book=ledger(ctx,visit)
  const page=node('style','',toolboxPage);document.head.append(page)
  const bar=document.createElement('puppy-bar'),pop=document.createElement('puppy-pop')
  const barRoot=bar.attachShadow({mode:'open'}),popRoot=pop.attachShadow({mode:'open'})
@@ -476,7 +688,9 @@ function toolbox(ctx,onReady){
  const clean=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.length<200))].slice(0,60):null
  const name=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,20):''
  const readGroups=v=>GROUPS.map((g,i)=>({name:name(v?.[i]?.name),ids:clean(v?.[i]?.ids)||[...g.ids],folded:v?.[i]?.folded===true}))
- const read=v=>({home:clean(v?.home)||[...START.home],chat:clean(v?.chat)||[...START.chat],pins:clean(v?.pins)||[],groups:readGroups(v?.groups)})
+ // 가계부 아이콘은 처음 한 번만 채팅방 메뉴에 넣어 두고, 그 뒤로는 고른 대로 따릅니다.
+ const once=(v,list)=>v?.led||list.includes(LEDGER)?list:[...list,LEDGER]
+ const read=v=>({led:true,home:clean(v?.home)||[...START.home],chat:once(v,clean(v?.chat)||[...START.chat]),pins:clean(v?.pins)||[],groups:readGroups(v?.groups)})
  let picks,touched=false
  try{picks=read(JSON.parse(localStorage.getItem('puppy-menu')||'null'))}catch{picks=read(null)}
  const token='menu-'+Date.now()+'-'+Math.random().toString(36).slice(2)
@@ -505,6 +719,7 @@ function toolbox(ctx,onReady){
      out.push({id,name:label||b.title||id,title:b.title||label||id,ext:b.className.includes('tabBtnExtension'),icon:b.firstElementChild,button:b})
    }
    const gear=[...drawer.querySelectorAll('[data-spindle-mount="sidebar"] button:not([data-tab-id])')].filter(b=>b.querySelector('svg.lucide-settings')&&!b.closest('[data-drawer-folder-slot]')).pop()
+   if(out.length)out.push(book.tab)
    if(gear)out.push({id:SETTINGS,name:'설정',title:'설정',ext:false,icon:gear.firstElementChild,button:gear})
    return out
  }
@@ -832,7 +1047,7 @@ function toolbox(ctx,onReady){
  // 프롬프트 모의 실행과 세부 구성 창. 루미버스가 그린 글은 건드리지 않고, 보여줄 말만 속성으로 붙입니다.
  const cls=n=>'[class*="_'+n+'_"]'
  const GROUP=[[/^(chat history|채팅 기록)$/i,'채팅 기록'],[/^(lumiverse prompts|lumiverse 프롬프트)$/i,'프롬프트'],[/^(long-term memory|장기 기억)$/i,'장기 기억'],[/^(world info|월드 정보)$/i,'로어북'],[/^(extensions|확장 기능)/i,'확장 · 작가 노트'],[/^(sidecar|보조 분석)/i,'보조 분석'],[/^(system|시스템)$/i,'시스템'],[/^(assembly breakdown|조합 분석)$/i,'프롬프트 구성'],[/^(context budget|컨텍스트 예산)$/i,'글자 수 한도'],[/^(messages?|메시지)$/i,'메시지'],[/^(parameters|매개변수)$/i,'매개변수']]
- const TONES={'#526179':['#526179','#8795ab','#b4bfce','#7f9c9b','#c9ced6','#a08f9c','#5f7672'],'#836953':['#836953','#b4957c','#dac5b1','#9c9f80','#cfc6bd','#c08e7a','#6f7462']}
+ const TONES={'#66755a':['#66755a','#a3ad8f','#d2d6c4','#c2a88c','#cfcabd','#8f9c9a','#8a7a66'],'#526179':['#526179','#8795ab','#b4bfce','#7f9c9b','#c9ced6','#a08f9c','#5f7672'],'#836953':['#836953','#b4957c','#dac5b1','#9c9f80','#cfc6bd','#c08e7a','#6f7462']}
  const groupName=t=>GROUP.find(g=>g[0].test(t))?.[1]||t
  const say=(el,text,side)=>{
    if(!el)return
@@ -1113,6 +1328,7 @@ function toolbox(ctx,onReady){
      delete document.documentElement.dataset.puppyMenu;document.documentElement.removeAttribute('data-puppy-skin')
      document.querySelector('[data-puppy-order]')?.remove()
      clearTimeout(hold);ghost?.remove();words(false);closePop();clearPrompt();for(const c of document.querySelectorAll('[data-puppy-count]'))c.remove();for(const b of document.querySelectorAll('[data-puppy-dots]'))b.remove();clearInterval(cacheClock);cacheBar.remove();menuWatch.disconnect();document.querySelector('[data-puppy-pin-item]')?.remove();for(const c of document.querySelectorAll('[data-puppy-pin]')){c.removeAttribute('data-puppy-pin');c.style.order=''}
+     book.dispose()
      for(const el of [page,bar,pop,menu])el.remove()
      if(typeof off==='function')off()
    }
@@ -1463,7 +1679,7 @@ export function setup(ctx){
  try{back=backKey()}catch(e){console.warn('[버니 툴박스] 뒤로가기를 바꾸지 못했어요',e)}
  let cmds=null
  try{cmds=commands(ctx)}catch(e){console.warn('[버니 툴박스] 명령어를 켜지 못했어요',e)}
- try{tools=toolbox(ctx,()=>queueMicrotask(mount));mount();tools.sync()}catch(e){console.warn('[버니 툴박스] 아이콘 메뉴를 켜지 못했어요',e)}
+ try{tools=toolbox(ctx,()=>queueMicrotask(mount),id=>{jump({message:id,whole:true},'',node('span'));setTimeout(clearHit,4000)});mount();tools.sync()}catch(e){console.warn('[버니 툴박스] 아이콘 메뉴를 켜지 못했어요',e)}
  const exit=()=>button('닫기','close',close)
  const note=t=>node('div','note',t)
  function jump(item,term='',feedback){

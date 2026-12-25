@@ -19,12 +19,42 @@ async function bookmarks(userId, req) {
   await spindle.userStorage.setJson(path, marks, {userId})
   return marks
 }
+// 가계부: 메시지마다 한 줄. 오래된 것부터 지워 3000턴까지 남깁니다.
+async function record(userId, value) {
+  const all = await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}})
+  if (!all || typeof all !== 'object' || Array.isArray(all)) throw Error('가계부를 읽을 수 없어요.')
+  const amount = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null
+  for (const [id, e] of Object.entries(value && typeof value === 'object' ? value : {}).slice(0,200)) {
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id) || !e?.s || typeof e.s !== 'object') continue
+    const s = {}
+    for (const [at, v] of Object.entries(e.s).slice(-60))
+      if (/^\d{12,14}$/.test(at) && Array.isArray(v)) s[at] = [amount(v[0]), amount(v[1]), amount(v[2]) || 0, amount(v[3]) || 0, String(v[4] || '').slice(0,120)]
+    if (Object.keys(s).length) all[id] = {c: String(e.c || '').slice(0,128), w: String(e.w || '').slice(0,60), t: String(e.t || '').slice(0,70), s: {...all[id]?.s, ...s}}
+  }
+  const last = e => Math.max(...Object.keys(e.s).map(Number))
+  const rows = Object.entries(all)
+  const kept = rows.length > 3000 ? rows.sort((a,b) => last(b[1]) - last(a[1])).slice(0,3000) : rows
+  await spindle.userStorage.setJson('ledger.json', Object.fromEntries(kept), {userId})
+}
 const menuList = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 200).slice(0,60) : []
 spindle.onFrontendMessage(async (req, userId, session) => {
   if (userId && session && typeof req?.token === 'string' && req.token.length <= 100) {
     if (req.action === 'menu-load') {
       const data = await spindle.userStorage.getJson('menu.json', {userId, fallback: null}).catch(() => null)
       spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
+      return
+    }
+    if (req.action === 'led-load') {
+      const data = await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}}).catch(() => null)
+      // 읽지 못했을 때는 빈 기록으로 답하지 않습니다. 화면이 잠시 뒤 다시 물어봅니다.
+      if (data) spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
+      return
+    }
+    if (req.action === 'led-add') {
+      const key = userId + '/ledger'
+      const task = (pending.get(key) || Promise.resolve()).catch(() => {}).then(() => record(userId, req.value))
+      pending.set(key, task)
+      try { await task } catch {} finally { if (pending.get(key) === task) pending.delete(key) }
       return
     }
     if (req.action === 'cmd-load') {
@@ -40,9 +70,9 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       return
     }
     if (req.action === 'menu-save') {
-      const {home, chat, pins, groups} = req.value || {}
+      const {home, chat, pins, groups, led} = req.value || {}
       const named = Array.isArray(groups) ? groups.slice(0,8).map(g => ({name: String(g?.name || '').slice(0,20), ids: menuList(g?.ids), folded: g?.folded === true})) : []
-      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named}, {userId}).catch(() => {})
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named, led: led === true}, {userId}).catch(() => {})
       return
     }
   }
