@@ -310,7 +310,7 @@ html[data-puppy-skin] [data-puppy-prompt] [class*="_messageCard_"] [class*="_tok
 html[data-puppy-skin] .lv-receipt-bridge,[data-virtual-index]:has(>[data-puppy-foot])>.ky-cream-count{display:none!important}
 [data-puppy-foot]{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;height:30px;margin:-14px 0 var(--puppy-foot-gap,8px);padding:0 12px;box-sizing:border-box;font:400 11px/16px var(--ky-font,inherit);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--pb-body,#5a514a) 82%,transparent);user-select:none;-webkit-user-select:none}
 [data-select-mode] [data-puppy-foot]{display:none}
-[data-puppy-foot] button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto 0 -2px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-puppy-foot] button{display:flex;align-items:center;justify-content:center;order:2;width:36px;height:36px;margin:0 -10px 0 -4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 [data-puppy-foot] button[aria-expanded=true]{color:var(--pb-accent)}
 [data-puppy-slip]{position:fixed;z-index:9000;width:180px;filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--pb-ink,#000) 55%,transparent)) drop-shadow(0 7px 12px color-mix(in srgb,var(--pb-ink,#000) 16%,transparent));font-family:var(--puppy-font,inherit);font-size:12.5px;line-height:23px;font-variant-numeric:tabular-nums;color:var(--pb-body,var(--lumiverse-text-muted));animation:puppy-slip .13s ease-out}
 [data-puppy-slip]>div{padding:14px 15px 17px;border-radius:10px 10px 0 0;background:var(--pb-page,var(--lumiverse-bg));clip-path:polygon(0 0,100% 0,180px calc(100% - 6px),174px 100%,168px calc(100% - 6px),162px 100%,156px calc(100% - 6px),150px 100%,144px calc(100% - 6px),138px 100%,132px calc(100% - 6px),126px 100%,120px calc(100% - 6px),114px 100%,108px calc(100% - 6px),102px 100%,96px calc(100% - 6px),90px 100%,84px calc(100% - 6px),78px 100%,72px calc(100% - 6px),66px 100%,60px calc(100% - 6px),54px 100%,48px calc(100% - 6px),42px 100%,36px calc(100% - 6px),30px 100%,24px calc(100% - 6px),18px 100%,12px calc(100% - 6px),6px 100%,0px calc(100% - 6px))}
@@ -1216,7 +1216,7 @@ function toolbox(ctx,onReady,visit){
      if(to)body.scrollBy({top:to.getBoundingClientRect().top-body.getBoundingClientRect().top-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
    },60)
  },opts)
- // 답변 아래 줄: 왼쪽은 영수증, 오른쪽은 글자 수입니다.
+ // 답변 아래 줄: 오른쪽 끝에 글자 수와 영수증 동전을 나란히 둡니다.
  const COIN='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m7.3 8.5 2 7 2.7-7 2.7 7 2-7M6.5 12h11"/></svg>'
  // 구글 카본·아르곤의 기본 단가(100만 토큰당 달러). Flex 는 기본 단가의 반값이라, 청구액이 반이면 Flex 로 봅니다.
  const LIST=[{model:/gemini-4-(carbon|argon)/i,prices:[[Date.UTC(2026,11,1),4,.2,20],[0,2,.1,10]]}]
