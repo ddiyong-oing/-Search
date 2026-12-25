@@ -296,7 +296,33 @@ html[data-puppy-skin] [data-puppy-prompt] [class*="_messageCard_"] [class*="_tok
 @media(prefers-reduced-motion:reduce){[data-puppy-cachebar] i u.new{animation:none}}
 [data-puppy-cachebar] small{margin-left:2px;font-size:11.5px}
 [data-puppy-cachebar] b{font-weight:600;color:var(--pb-ink,var(--lumiverse-text))}
-[data-puppy-cachebar] span:last-child{margin-left:auto}
+[data-puppy-cachebar] [data-puppy-chapter]{display:flex;align-items:center;gap:5px;margin-left:auto}
+[data-puppy-cachebar] [data-puppy-chapter] svg{flex:none;width:15px;height:15px;color:var(--pb-ink,var(--lumiverse-text))}
+[data-puppy-cachebar] [data-near] svg{width:13px;height:13px;color:inherit}
+[data-puppy-cachebar] [data-puppy-chapter] b{line-height:18px}
+@media(max-width:350px){[data-puppy-cachebar]:has([data-puppy-chapter]:not([hidden])){gap:5px;padding-inline:4px;font-size:11.5px}[data-puppy-cachebar] [data-near]{padding:0 7px;font-size:11px}}
+[data-puppy-cachebar] [data-puppy-chapter][hidden]{display:none}
+[data-puppy-cachebar] [data-puppy-chapter][hidden]+span{margin-left:auto}
+[data-puppy-cachebar] [data-puppy-chapter]:not([hidden],[data-near])+span:not(:empty){padding-left:8px;background:linear-gradient(var(--pb-line,var(--lumiverse-border)),var(--pb-line,var(--lumiverse-border))) left/1px 11px no-repeat}
+[data-puppy-cachebar] [data-near]{height:21px;padding:0 9px;border-radius:11px;background:var(--pb-accent,var(--lumiverse-primary));color:#fff;font-size:11.5px;line-height:21px;font-weight:600}
+[data-puppy-cachebar] [data-near] b{color:inherit}
+html[data-puppy-skin] .lv-receipt-bridge,[data-virtual-index]:has(>[data-puppy-foot])>.ky-cream-count{display:none!important}
+[data-puppy-foot]{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;height:30px;margin:-14px 0 var(--puppy-foot-gap,8px);padding:0 12px;box-sizing:border-box;font:400 11px/16px var(--ky-font,inherit);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--pb-body,#5a514a) 82%,transparent);user-select:none;-webkit-user-select:none}
+[data-select-mode] [data-puppy-foot]{display:none}
+[data-puppy-foot] button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto 0 -2px;padding:0;border:0;background:none;color:var(--pb-ink,currentColor);cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-puppy-foot] button[aria-expanded=true]{color:var(--pb-accent)}
+[data-puppy-slip]{position:fixed;z-index:9000;width:212px;box-sizing:border-box;padding:13px 16px 12px;border:1px solid var(--pb-line,var(--lumiverse-border));border-radius:16px;background:var(--pb-page,var(--lumiverse-bg));box-shadow:0 8px 24px color-mix(in srgb,var(--pb-ink,#000) 14%,transparent);font-size:13px;line-height:26px;font-variant-numeric:tabular-nums;color:var(--pb-body,var(--lumiverse-text-muted));animation:puppy-slip .13s ease-out}
+[data-puppy-slip] h2{margin:0 0 5px;font-size:13.5px;line-height:22px;font-weight:600;color:var(--pb-accent,var(--lumiverse-primary));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+[data-component="InputArea"] [data-composer-action="connections"]>button[title]>svg{display:none!important}
+[data-component="InputArea"] [class*="_popover_"]:not([class*="_lorebookPopover_"])>[class*="_picker_"]>[class*="_searchField_"]{display:none!important}
+[data-puppy-slip] p{display:flex;align-items:center;margin:0}
+[data-puppy-slip] p span{flex:1}
+[data-puppy-slip] p b{font-weight:400;color:var(--pb-ink,var(--lumiverse-text))}
+[data-puppy-slip] .turn{margin-top:7px;padding-top:8px;border-top:1px solid var(--pb-line,var(--lumiverse-border));line-height:24px;color:var(--pb-ink,var(--lumiverse-text))}
+[data-puppy-slip] .turn span{font-weight:600}[data-puppy-slip] .turn b{font-size:17px;font-weight:600}
+[data-puppy-slip] s{margin-right:7px;font-size:13px;color:color-mix(in srgb,var(--pb-body,#5a514a) 78%,transparent)}
+@keyframes puppy-slip{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){[data-puppy-slip]{animation:none}}
 [data-puppy-pin] [class*="_cardTitleRow_"]::before{content:"";flex:none;width:15px;height:15px;background:var(--pb-accent,var(--lumiverse-primary));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='rotate(38 12 12)' d='M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='rotate(38 12 12)' d='M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E") center/contain no-repeat}
 html[data-puppy-menu="home"] [data-component="LandingPage"]{scrollbar-width:none}
 html[data-puppy-menu="home"] [data-component="LandingPage"]::-webkit-scrollbar{display:none}
@@ -365,12 +391,14 @@ ${MANAGE} [data-puppy-dots]{position:absolute;right:6px;top:5px;width:40px;heigh
 ${MANAGE} [class*="_cardSelectable_"] [data-puppy-dots]{display:none}
 ${MANAGE} [class*="_selectionBtn_"]{color:var(--pb-accent)}
 ${PICKER}{height:min(660px,100%)!important;border:0;border-radius:24px;background:var(--pb-page);color:var(--pb-ink);box-shadow:0 18px 44px color-mix(in srgb,var(--pb-ink) 24%,transparent)}
-${PICKER}>[class*="_header_"]{padding:16px 60px 12px 20px;gap:2px;border:0}
+${PICKER}>[class*="_header_"]{padding:16px 158px 12px 20px;gap:2px;border:0}
+${PICKER}[data-puppy-find]>[class*="_header_"]{padding-right:60px}
+${PICKER}>[class*="_header_"]>[class*="_title_"]{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 ${PICKER} [class*="_title_"]{font-size:calc(19px * var(--lumiverse-font-scale,1));line-height:1.35;font-weight:600;color:var(--pb-ink)}
 ${PICKER} h3[data-puppy-name]{font-size:0}
 ${PICKER} h3[data-puppy-name]::after{content:attr(data-puppy-name);font-size:calc(19px * var(--lumiverse-font-scale,1))}
 ${PICKER} [class*="_count_"]{padding:0;background:none;color:var(--pb-body);font-size:13px}
-${PICKER}>[class*="_closeBtnPos_"]{top:14px;right:12px;width:40px;height:40px;border:0;background:transparent;color:var(--pb-ink)}
+${PICKER}>[class*="_closeBtnPos_"]{top:calc(16px + 12.8px * var(--lumiverse-font-scale,1) - 20px);right:12px;width:40px;height:40px;border:0;background:transparent;color:var(--pb-ink)}
 ${PICKER}>[class*="_searchRow_"]{padding:0 16px 14px;border-bottom:1px solid var(--pb-line)}
 ${PICKER} [class*="_searchRow_"] [class*="_searchField_"]{border-color:transparent;border-radius:14px;background:var(--pb-card)}
 ${PICKER} [class*="_searchRow_"] :is(input,input::placeholder,[class*="_searchIcon_"]){color:var(--pb-body)}
@@ -381,11 +409,14 @@ ${PICKER} [class*="_freshChatCard_"]{display:none}
 ${PICKER} [class*="_card_"]{gap:6px;padding:14px 16px 13px;border:1px solid var(--pb-line);border-radius:16px;background:var(--pb-page);box-shadow:none;transform:none}
 ${PICKER} [class*="_card_"]::before{display:none}
 ${PICKER} [class*="_cardActive_"]{border-color:var(--pb-accent);background:var(--pb-card)}
-${PICKER} [class*="_newChatCard_"]{min-height:48px;margin:0;padding:0 16px;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--pb-accent);color:#fff}
-${PICKER} [class*="_newChatIcon_"]{width:18px;height:18px;background:none;color:#fff}
+${PICKER}>[class*="_list_"]{position:static}
+${PICKER} [class*="_list_"]>[class*="_newChatCard_"]{position:absolute;z-index:1;top:calc(16px + 12.8px * var(--lumiverse-font-scale,1) - 17px);right:58px;width:auto;height:34px;min-height:0;margin:0;padding:0 13px 0 10px;justify-content:center;gap:4px;border:0;border-radius:17px;background:var(--pb-accent);color:#fff;animation:none}
+${PICKER} [class*="_newChatIcon_"] svg{width:14px;height:14px}
+${PICKER} [class*="_newChatIcon_"]{width:16px;height:16px;background:none;color:#fff}
 ${PICKER} [class*="_newChatCard_"] [class*="_cardHeader_"]{flex:0 1 auto}
 ${PICKER} [class*="_cardLabel_"]{font-size:calc(16px * var(--lumiverse-font-scale,1));color:var(--pb-ink)}
-${PICKER} [class*="_newChatCard_"] [class*="_cardLabel_"]{font-size:15px;color:#fff}
+${PICKER} [class*="_newChatCard_"] [class*="_cardLabel_"]{font-size:0;color:#fff}
+${PICKER} [class*="_newChatCard_"] [class*="_cardLabel_"]::after{content:"새 채팅";font-size:13.5px;line-height:20px;white-space:nowrap}
 ${PICKER} [class*="_activeBadge_"]{background:var(--pb-accent);color:#fff}
 ${PICKER} [class*="_cardPreview_"]{margin:0}
 ${PICKER} [class*="_previewText_"]{margin-bottom:9px;font-size:calc(13.5px * var(--lumiverse-font-scale,1));line-height:1.5;color:var(--pb-body)}
@@ -670,8 +701,8 @@ function ledger(ctx,visit){
  function close(){host?.remove();host=null;root=null}
  window.addEventListener('keydown',e=>{if(host&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}},{capture:true,...opts})
  const icon=node('span');icon.style.cssText='display:inline-flex;width:20px;height:20px'
- icon.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>'
- return {tab:{id:LEDGER,name:'가계부',title:'버니 가계부',ext:true,icon,button:{click:open}},dispose(){ac.abort();clearInterval(clock);close();if(typeof off==='function')off()}}
+ icon.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m7.3 8.5 2 7 2.7-7 2.7 7 2-7M6.5 12h11"/></svg>'
+ return {money,nice,rate:()=>{rate();return fx?.rate||null},tab:{id:LEDGER,name:'가계부',title:'버니 가계부',ext:true,icon,button:{click:open}},dispose(){ac.abort();clearInterval(clock);close();if(typeof off==='function')off()}}
 }
 function toolbox(ctx,onReady,visit){
  const book=ledger(ctx,visit)
@@ -690,7 +721,8 @@ function toolbox(ctx,onReady,visit){
  const readGroups=v=>GROUPS.map((g,i)=>({name:name(v?.[i]?.name),ids:clean(v?.[i]?.ids)||[...g.ids],folded:v?.[i]?.folded===true}))
  // 가계부 아이콘은 처음 한 번만 채팅방 메뉴에 넣어 두고, 그 뒤로는 고른 대로 따릅니다.
  const once=(v,list)=>v?.led||list.includes(LEDGER)?list:[...list,LEDGER]
- const read=v=>({led:true,home:clean(v?.home)||[...START.home],chat:once(v,clean(v?.chat)||[...START.chat]),pins:clean(v?.pins)||[],groups:readGroups(v?.groups)})
+ const pageRule=v=>({w:v?.w>0?Math.floor(v.w):8,l:v?.l>=0?Math.floor(v.l):6,wu:v?.wu==='tokens'?'tokens':'messages',lu:v?.lu==='tokens'?'tokens':'messages',on:v?.on!==false})
+ const read=v=>({led:true,lmb:pageRule(v?.lmb),home:clean(v?.home)||[...START.home],chat:once(v,clean(v?.chat)||[...START.chat]),pins:clean(v?.pins)||[],groups:readGroups(v?.groups)})
  let picks,touched=false
  try{picks=read(JSON.parse(localStorage.getItem('puppy-menu')||'null'))}catch{picks=read(null)}
  const token='menu-'+Date.now()+'-'+Math.random().toString(36).slice(2)
@@ -988,11 +1020,15 @@ function toolbox(ctx,onReady,visit){
    managed()
    const box=document.querySelector(BOX)
    if(!box)return
+   const find=!box.querySelector('[class*="_newChatCard_"]');if(box.hasAttribute('data-puppy-find')!==find)box.toggleAttribute('data-puppy-find',find)
    for(const card of box.querySelectorAll('[class*="_list_"]>[class*="_card_"]')){
      const fixed=card.matches('button'),at=fixed?-1:picks.pins.indexOf(chatId(card)),order=fixed?'-1000':at<0?'':String(at-500)
      if(card.style.order!==order)card.style.order=order
      // '4일 전 업데이트됨'에서 '4일 전'만 남깁니다.
-     for(const m of card.querySelectorAll('[class*="_metaItem_"]'))short(m)
+     for(const m of card.querySelectorAll('[class*="_metaItem_"]')){
+       short(m);const t=m.lastChild
+       if(t?.nodeType===3&&/^\s*메시지 [\d,]+개\s*$/.test(t.data))t.data=t.data.replace(/^\s*메시지 /,'')
+     }
      if(card.hasAttribute('data-puppy-pin')!==(at>=0))card.toggleAttribute('data-puppy-pin',at>=0)
    }
  }
@@ -1144,20 +1180,133 @@ function toolbox(ctx,onReady,visit){
      if(to)body.scrollBy({top:to.getBoundingClientRect().top-body.getBoundingClientRect().top-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
    },60)
  },opts)
- // 답변 아래의 글자 수. 테마 편집기에서 MinimalMessage를 켜 두었으면 테마가 그린 것을 그대로 씁니다.
+ // 답변 아래 줄: 왼쪽은 영수증, 오른쪽은 글자 수입니다.
+ const COIN='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m7.3 8.5 2 7 2.7-7 2.7 7 2-7M6.5 12h11"/></svg>'
+ // 구글 카본·아르곤의 기본 단가(100만 토큰당 달러). Flex 는 기본 단가의 반값이라, 청구액이 반이면 Flex 로 봅니다.
+ const LIST=[{model:/gemini-4-(carbon|argon)/i,prices:[[Date.UTC(2026,11,1),4,.2,20],[0,2,.1,10]]}]
+ let paid=new Map(),paidAt=0
+ function usageOf(m){
+   const x=obj(m.extra),i=m.swipe_id||0,pick=k=>obj(Array.isArray(x[k+'BySwipe'])&&x[k+'BySwipe'][i]||x[k]),u=pick('usage'),raw=obj(u.provider_raw),meta=pick('generationMetrics'),total=num(u.prompt_tokens)
+   if(total===undefined)return null
+   const d=obj(raw.prompt_tokens_details),read=num(d.cached_tokens,obj(raw.input_tokens_details).cached_tokens,raw.cache_read_input_tokens,raw.prompt_cache_hit_tokens,raw.cachedContentTokenCount)||0
+   const write=num(d.cache_write_tokens,raw.cache_creation_input_tokens,raw.cache_write_tokens)||0,out=num(u.completion_tokens)||0
+   let usd=num(raw.cost);if(usd!==undefined&&raw.is_byok===true)usd+=num(obj(raw.cost_details).upstream_inference_cost)||0
+   const model=String(meta.model||''),stamp=num(m.swipe_dates?.[i],m.send_date,m.created_at)||0,at=stamp<1e12?stamp*1000:stamp
+   let flex=/(^|[-:/_])flex($|[-:/_])/i.test(model)||[meta.serviceTier,raw.service_tier].some(t=>String(t||'').toLowerCase()==='flex')
+   const p=LIST.find(l=>l.model.test(model))?.prices.find(l=>at>=l[0])
+   if(!flex&&p&&usd){const full=(Math.max(0,total-read)*p[1]+read*p[2]+out*p[3])/1e6;flex=usd/full>.45&&usd/full<.57}
+   return {in:Math.max(0,total-read-write),read,write,out,model,usd:usd??null,flex:flex&&usd>0}
+ }
+ function learn(){
+   paidAt=Date.now()
+   try{const list=ctx.messages?.getRecent?.(200)||[];paid=new Map(list.map(m=>[m.id,!m.is_user&&!!usageOf(m)]))}catch{}
+   for(const v of paid.values())if(v){book.rate();break}
+ }
+ let slip=null,slipFor=null
+ function closeSlip(){slip?.remove();slip=null;slipFor?.setAttribute('aria-expanded','false');slipFor=null}
+ function openSlip(id,button){
+   let m=null;try{m=(ctx.messages?.getRecent?.(200)||[]).find(x=>x.id===id)}catch{}
+   const u=m&&usageOf(m);if(!u)return
+   const fx=book.rate(),won=v=>book.money(fx&&v!==null?v*fx:null,v),box=node('div'),row=(cls,k,...v)=>{const p=node('p',cls);p.append(node('span','',k),...v);box.append(p)}
+   box.dataset.puppySlip='';box.setAttribute('role','dialog');box.setAttribute('aria-label','영수증')
+   if(u.model)box.append(node('h2','',book.nice(u.model)))
+   for(const [k,v] of [['입력 토큰',u.in],['캐시 읽기',u.read],['캐시 쓰기',u.write],['출력·추론',u.out]])row('',k,node('b','',v.toLocaleString('en-US')))
+   row('turn','이번 턴',...(u.flex?[node('s','',won(u.usd*2))]:[]),node('b','',won(u.usd)))
+   document.body.append(box);slip=box;slipFor=button;button.setAttribute('aria-expanded','true')
+   const scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lumiverse-ui-scale'))||1,q=button.getBoundingClientRect(),above=q.top/scale-box.offsetHeight-2
+   box.style.left=Math.max(8,Math.min(q.left/scale,innerWidth/scale-box.offsetWidth-8))+'px'
+   box.style.top=(above>=8?above:Math.min(q.bottom/scale+2,innerHeight/scale-box.offsetHeight-8))+'px'
+ }
+ document.addEventListener('pointerdown',e=>{if(slip&&!slip.contains(e.target)&&!slipFor?.contains(e.target))closeSlip()},{capture:true,passive:true,signal:ac.signal})
+ document.addEventListener('scroll',e=>{if(slip&&!slip.contains(e.target))closeSlip()},{capture:true,passive:true,signal:ac.signal})
+ document.addEventListener('keydown',e=>{if(slip&&e.key==='Escape')closeSlip()},{capture:true,...opts})
+ window.addEventListener('popstate',closeSlip,opts)
  function counts(){
-   const on=document.documentElement.hasAttribute('data-puppy-skin')&&!!ctx.messages?.getContent
-   for(const card of document.querySelectorAll('[data-component="ChatView"] [data-virtual-index]>[data-component="MinimalMessage"][data-message-id]')){
-     const row=card.parentElement,old=row.querySelector(':scope>[data-puppy-count]')
+   const on=document.documentElement.hasAttribute('data-puppy-skin')&&!!ctx.messages?.getContent,cards=[...document.querySelectorAll('[data-component="ChatView"] [data-virtual-index]>[data-component="MinimalMessage"][data-message-id]')]
+   if(slip&&!slipFor?.isConnected)closeSlip()
+   // 사용량은 답장이 끝난 뒤에 저장되므로, 아직 없는 답장은 잠시 뒤 다시 봅니다.
+   if(on&&cards.some(c=>c.dataset.part==='character'&&!paid.get(c.dataset.messageId))&&(cards.some(c=>!paid.has(c.dataset.messageId))&&Date.now()-paidAt>300||Date.now()-paidAt>4000))learn()
+   for(const card of cards){
+     const row=card.parentElement,old=row.querySelector(':scope>[data-puppy-foot]'),id=card.dataset.messageId
      let text=null
-     if(on&&card.dataset.part==='character'&&!card.querySelector('textarea')&&!row.querySelector(':scope>.ky-cream-count:not([data-puppy-count])'))try{text=ctx.messages.getContent(card.dataset.messageId)}catch{}
+     if(on&&card.dataset.part==='character'&&!card.querySelector('textarea'))try{text=ctx.messages.getContent(id)}catch{}
      if(typeof text==='string')text=text.replace(/<(think|thinking)>[\s\S]*?<\/\1>/gi,'').trim()
      if(!text){old?.remove();continue}
-     const el=old||node('div','ky-cream-count'),label=text.length+' 자'
-     if(!old)el.dataset.puppyCount=''
-     if(el.textContent!==label)el.textContent=label
+     let el=old
+     if(!el){el=node('div');el.dataset.puppyFoot='';el.append(node('span'))}
+     const count=el.lastChild,label=text.length+' 자',coin=el.querySelector('button')
+     if(count.textContent!==label)count.textContent=label
+     if(!coin&&paid.get(id)){
+       const b=node('button');b.type='button';b.innerHTML=COIN;b.setAttribute('aria-label','영수증');b.setAttribute('aria-expanded','false')
+       b.onclick=e=>{e.stopPropagation();const same=slipFor===b;closeSlip();if(!same)openSlip(el.dataset.puppyFoot,b)};el.prepend(b)
+     }else if(coin&&!paid.get(id))coin.remove()
+     if(el.dataset.puppyFoot!==id)el.dataset.puppyFoot=id
      if(row.lastElementChild!==el)row.append(el)
    }
+ }
+ // 글자 수 아래 간격을 구분선 아래 간격과 맞춥니다. 화면마다 줄 사이 여백이 달라 실제로 재고, 두 번 같을 때만 바꿉니다.
+ let gapSeen=null
+ function footGap(){
+   const root=document.documentElement,scale=parseFloat(getComputedStyle(root).getPropertyValue('--lumiverse-ui-scale'))||1
+   for(const foot of document.querySelectorAll('[data-virtual-index]>[data-puppy-foot]')){
+     const row=foot.parentElement,next=document.querySelector('[data-chat-scroll] [data-virtual-index="'+(+row.dataset.virtualIndex+1)+'"]>[data-component="MinimalMessage"][data-part="user"]')
+     if(!next)continue
+     const now=parseFloat(getComputedStyle(foot).marginBottom)||0,extra=(next.getBoundingClientRect().top-foot.getBoundingClientRect().bottom)/scale-now,want=Math.round(Math.max(0,Math.min(12,8-extra)))
+     if(want===gapSeen&&Math.abs(want-now)>=1)root.style.setProperty('--puppy-foot-gap',want+'px')
+     gapSeen=want;return
+   }
+ }
+ const countClock=setInterval(()=>{if(!document.hidden){counts();footGap()}},4500)
+
+ // 루미북스 챕터까지 남은 턴. 숨겨지지 않은 메시지가 지연+윈도우만큼 모이면 챕터가 만들어집니다.
+ const BOOKS='button[data-tab-id*="lumi_books"]',books=()=>!!(document.querySelector(DRAWER)?.querySelector(BOOKS)||document.querySelector('.lmb-root'))
+ // 설정은 루미북스 조정 화면이 열려 있을 때 적힌 값을 그대로 따라갑니다.
+ function readBooks(){
+   const box=document.querySelector('.lmb-root [data-lesson="tuning.chapter"]')
+   if(!box)return
+   const next={...picks.lmb}
+   for(const f of box.querySelectorAll('.lmb-field')){
+     const name=f.querySelector(':scope>.lmb-field-label')?.textContent.trim().toLowerCase(),c=f.querySelector('select,input'),k={'윈도우 단위':'wu','window unit':'wu','윈도우':'w','window':'w','지연 단위':'lu','lag unit':'lu','지연':'l','lag':'l'}[name]
+     if(!k||!c||c===document.activeElement&&c.localName==='input')continue
+     if(k==='wu'||k==='lu')next[k]=c.value==='tokens'?'tokens':'messages'
+     else{const v=parseInt(c.value||c.placeholder);if(v>=0)next[k]=v}
+   }
+   // 캐시 친화 모드가 잠근 체크는 켜진 것으로 봅니다.
+   const boxes=[box.closest('.lmb-root').querySelector('[data-lesson="tuning.auto"]'),[...box.querySelectorAll('.lmb-check')].pop()].filter(Boolean)
+   next.on=boxes.every(x=>x.closest('.lmb-cache-locked')||x.querySelector('input')?.checked!==false)
+   if(JSON.stringify(next)!==JSON.stringify(picks.lmb)){picks.lmb=next;save();drawCache()}
+ }
+ for(const t of ['change','focusout'])document.addEventListener(t,e=>{if(e.target.closest?.('.lmb-root'))setTimeout(readBooks,80)},{capture:true,...opts})
+ const leftToken='left-'+Date.now()+'-'+Math.random().toString(36).slice(2)
+ let pages={chat:'',list:null},asked={sign:'',times:[]}
+ const offLeft=ctx.onBackendMessage(m=>{
+   if(m?.token!==leftToken||!Array.isArray(m.data)||m.chat!==(ctx.getActiveChat?.()?.chatId||''))return
+   pages={chat:m.chat,list:m.data};drawCache()
+ })
+ function askLeft(chat){
+   if(!chat||!books())return
+   let sign=chat;try{const m=ctx.messages?.getRecent?.(1)?.[0];sign+='|'+(m?.id||'')+'|'+(m?.content?.length||0)}catch{}
+   const now=Date.now()
+   // 챕터는 답장이 끝난 뒤에 만들어지므로, 새 답장이 오면 몇 번 더 확인합니다.
+   if(asked.sign!==sign)asked={sign,times:[0,12e3,35e3,9e4,18e4].map(t=>now+t)}
+   if(!asked.times.length||now<asked.times[0])return
+   while(asked.times.length&&asked.times[0]<=now)asked.times.shift()
+   try{ctx.sendToBackend({action:'pages',token:leftToken,chat})}catch{}
+ }
+ function turnsLeft(chat){
+   if(pages.chat!==chat||!pages.list||!picks.lmb.on||!books())return null
+   const {w,l,wu,lu}=picks.lmb,list=pages.list,size=(a,u)=>u==='tokens'?a.reduce((t,n)=>t+Math.ceil(n/4),0):a.length
+   // 한참 전에 만들어졌어야 할 만큼 쌓였으면 루미북스가 쉬고 있는 채팅입니다.
+   if(size(list,wu)>w*2+(lu===wu?l:0)+(wu==='tokens'?4000:4))return null
+   const made=a=>{
+     let cut=a.length,n=0
+     if(l>0){while(cut>0&&n<l){cut--;n+=lu==='tokens'?Math.ceil(a[cut]/4):1}if(n<l)return false}
+     return size(a.slice(0,cut),wu)>=Math.max(1,w)
+   }
+   // 다음에 주고받을 글의 길이는 최근 것과 비슷하다고 봅니다.
+   const a=[...list],pair=list.length>1?list.slice(-2):[600,2000]
+   for(let t=0;t<200;t++){if(made(a))return t;a.push(...pair)}
+   return null
  }
  const short=m=>{for(const t of m.childNodes)if(t.nodeType===3&&/\s*업데이트됨$/.test(t.data))t.data=t.data.replace(/\s*업데이트됨$/,'')}
  function fitMenu(menu){
@@ -1216,7 +1365,7 @@ function toolbox(ctx,onReady,visit){
  menuWatch.observe(document.body,{childList:true})
  // 캐시 상태: 답장에 같이 저장된 사용량 기록만 읽습니다. 따로 요청을 보내지 않아 비용이 들지 않습니다.
  const cacheBar=node('div');cacheBar.dataset.puppyCachebar='';cacheBar.setAttribute('role','status');cacheBar.hidden=true
- cacheBar.append(node('span'),node('b'),node('i'),node('span'))
+ cacheBar.append(node('span'),node('b'),node('i'),node('span'),node('span'));cacheBar.children[3].dataset.puppyChapter=''
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
  const num=(...v)=>v.find(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0)
  function lastCache(){
@@ -1258,6 +1407,22 @@ function toolbox(ctx,onReady,visit){
    return {...best,used,more:!start&&recent.length>=50}
  }
  let seen={chat:'',at:0,data:null}
+ const BOOK='<svg aria-hidden="true" viewBox="0 .5 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.800 7 4.200 3 4.200v14.300c4 0 7 .6 9 2.300 2-1.700 5-2.300 9-2.300V4.200c-4 0-7 .6-9 2.300ZM12 6.500v14.300"/></svg>'
+ // 글꼴마다 글자가 줄 가운데에서 조금씩 벗어나므로, 실제 글자의 가운데에 책을 맞춥니다.
+ const ruler=document.createElement('canvas').getContext('2d')
+ function level(el){
+   const b=el.querySelector('b'),icon=el.querySelector('svg');if(!b||!icon||!ruler)return
+   el.dataset.level=''
+   const c=getComputedStyle(b),mark=node('u');mark.style.cssText='display:inline-block;width:0;height:0';b.append(mark)
+   icon.style.transform='';const base=mark.getBoundingClientRect().bottom,q=icon.getBoundingClientRect(),zoom=q.height/(parseFloat(getComputedStyle(icon).height)||1);mark.remove()
+   if(!q.height)return
+   // 작은 글자는 값이 반올림되어 나오므로 글자 모양은 스무 배로 키워 잽니다.
+   ruler.font=c.fontWeight+' '+parseFloat(c.fontSize)*20+'px '+c.fontFamily
+   const m=ruler.measureText(b.textContent),off=(base-q.top-q.height/2)/zoom-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/40
+   icon.style.transform=Math.abs(off)<4?'translateY('+off.toFixed(2)+'px)':'';el.dataset.level='1'
+ }
+ document.fonts?.ready?.then(()=>level(cacheBar.children[3])).catch(()=>{})
+ document.fonts?.addEventListener?.('loadingdone',()=>level(cacheBar.children[3]),{signal:ac.signal})
  function drawCache(){
    const area=document.querySelector('[data-component="ChatView"] [data-component="InputArea"]'),slot=area?.querySelector('[data-spindle-mount="chat_composer_above"]')
    let c=null
@@ -1265,22 +1430,34 @@ function toolbox(ctx,onReady,visit){
    const chat=ctx.getActiveChat?.().chatId||''
    if(slot&&(chat!==seen.chat||Date.now()-seen.at>4000)){try{seen={chat,at:Date.now(),data:lastCache()}}catch{seen={chat,at:Date.now(),data:null}}}
    c=slot?seen.data:null
-   if(!c){if(!cacheBar.hidden)cacheBar.hidden=true;if(!slot)cacheBar.remove();return}
+   if(slot)askLeft(chat)
+   const turns=slot?turnsLeft(chat):null
+   if(!c&&turns===null){if(!cacheBar.hidden)cacheBar.hidden=true;if(!slot)cacheBar.remove();return}
    if(cacheBar.parentElement!==slot)slot.append(cacheBar)
-   const left=Math.ceil(c.life-(Date.now()-c.time)/1000),alive=!c.claude||left>0,hit=c.read>0
-   const state=!alive?['캐시 만료','','']:[hit?'캐시 적중':c.write>0?'캐시 저장':'캐시 없음',hit?Math.max(1,Math.min(100,Math.round(c.read/c.total*100)))+'%':'',
+   const left=c?Math.ceil(c.life-(Date.now()-c.time)/1000):0,alive=!!c&&(!c.claude||left>0),hit=!!c&&c.read>0
+   const state=!c?['','','']:!alive?['캐시 만료','','']:[hit?'캐시 적중':c.write>0?'캐시 저장':'캐시 없음',hit?Math.max(1,Math.min(100,Math.round(c.read/c.total*100)))+'%':'',
      !c.claude?'자동':hit||c.write>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' 남음':'']
-   const [label,value,dots,rest]=cacheBar.children
+   const [label,value,dots,pagesLeft,rest]=cacheBar.children
    for(const [el,t] of [[label,state[0]],[value,state[1]],[rest,state[2]]])if(el.textContent!==t)el.textContent=t
    // 점 두 개: 처음 저장하면 비어 있고, 캐시를 쓸 때마다 하나씩 켜집니다. 두 번이 넘으면 숫자로 알려줍니다.
-   const show=alive&&(hit||c.write>0),key=show?chat+'|'+c.used+c.more:''
+   const show=alive&&(hit||c.write>0),key=show?chat+'|'+c.used+c.more:'',word=turns===null?'':turns===0?'지금':turns===1?'다음 턴':turns+'턴'
    if(dots.dataset.key!==key){
-     const old=(dots.dataset.key||'').split('|'),was=old[0]===chat&&show?parseInt(old[1])||0:c.used
+     const old=(dots.dataset.key||'').split('|'),was=old[0]===chat&&show?parseInt(old[1])||0:c?.used||0
      dots.dataset.key=key
      dots.replaceChildren(...(show?[0,1].map(i=>node('u',i<c.used?i>=was?'on new':'on':'')):[]),...(show&&c.used>2?[node('small','',c.used+(c.more?'번+':'번'))]:[]))
      if(show){dots.setAttribute('role','img');dots.setAttribute('aria-label','캐시 '+c.used+'번 사용')}else dots.removeAttribute('aria-label')
    }
+   if(pagesLeft.dataset.word!==word){
+     pagesLeft.dataset.word=word;pagesLeft.replaceChildren();delete pagesLeft.dataset.level
+     pagesLeft.toggleAttribute('data-near',turns!==null&&turns<=2)
+     if(word){
+       pagesLeft.innerHTML=BOOK;pagesLeft.append(node('b','',word));pagesLeft.setAttribute('role','img');pagesLeft.setAttribute('aria-label',turns<2?word+' 챕터':'챕터까지 '+word)
+       pagesLeft.dataset.level=''
+     }
+   }
+   if(pagesLeft.hidden!==(turns===null))pagesLeft.hidden=turns===null
    cacheBar.hidden=false
+   if(pagesLeft.dataset.level==='')level(pagesLeft)
    const up=getComputedStyle(area).paddingTop,pull=up==='0px'?'':'-'+up
    if(cacheBar.style.marginTop!==pull)cacheBar.style.marginTop=pull
  }
@@ -1306,7 +1483,7 @@ function toolbox(ctx,onReady,visit){
      if(sign!==last||!strip.firstChild)drawBar(all)
    }else bar.remove()
    if(header&&usable)sortMenu()
-   words(document.documentElement.hasAttribute('data-puppy-skin'));pinned();prompts();counts()
+   words(document.documentElement.hasAttribute('data-puppy-skin'));pinned();prompts();counts();readBooks()
    if(usable&&!pop.isConnected)document.body.append(pop)
    if(opened&&(!anchor?.isConnected||!usable))shut()
    else if(opened&&sign!==last)drawPanel()
@@ -1327,7 +1504,7 @@ function toolbox(ctx,onReady,visit){
      observer.disconnect();skinWatch.disconnect();cancelAnimationFrame(frame);ac.abort();shut()
      delete document.documentElement.dataset.puppyMenu;document.documentElement.removeAttribute('data-puppy-skin')
      document.querySelector('[data-puppy-order]')?.remove()
-     clearTimeout(hold);ghost?.remove();words(false);closePop();clearPrompt();for(const c of document.querySelectorAll('[data-puppy-count]'))c.remove();for(const b of document.querySelectorAll('[data-puppy-dots]'))b.remove();clearInterval(cacheClock);cacheBar.remove();menuWatch.disconnect();document.querySelector('[data-puppy-pin-item]')?.remove();for(const c of document.querySelectorAll('[data-puppy-pin]')){c.removeAttribute('data-puppy-pin');c.style.order=''}
+     clearTimeout(hold);ghost?.remove();words(false);closePop();clearPrompt();clearInterval(countClock);document.documentElement.style.removeProperty('--puppy-foot-gap');closeSlip();if(typeof offLeft==='function')offLeft();for(const c of document.querySelectorAll('[data-puppy-foot]'))c.remove();for(const b of document.querySelectorAll('[data-puppy-dots]'))b.remove();clearInterval(cacheClock);cacheBar.remove();menuWatch.disconnect();document.querySelector('[data-puppy-pin-item]')?.remove();for(const c of document.querySelectorAll('[data-puppy-pin]')){c.removeAttribute('data-puppy-pin');c.style.order=''}
      book.dispose()
      for(const el of [page,bar,pop,menu])el.remove()
      if(typeof off==='function')off()

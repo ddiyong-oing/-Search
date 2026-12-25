@@ -44,6 +44,21 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
       return
     }
+    if (req.action === 'pages') {
+      // 아직 챕터에 들어가지 않은 뒤쪽 메시지들의 길이만 돌려줍니다. 내용은 보내지 않습니다.
+      if (!/^[a-zA-Z0-9_-]{1,128}$/.test(req.chat || '')) return
+      try {
+        const all = await spindle.chat.getMessages(req.chat, {light: true}), data = []
+        for (let i = all.length - 1; i >= 0 && data.length < 2000; i--) {
+          const m = all[i]
+          if (m.role === 'system' || m.is_system || m.metadata?.lmb_excluded === true) continue
+          if (m.extra?.hidden) break
+          data.unshift(String(m.content || '').length)
+        }
+        spindle.sendToFrontend({token: req.token, chat: req.chat, data}, userId, {frontendSessionId: session})
+      } catch {}
+      return
+    }
     if (req.action === 'led-load') {
       const data = await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}}).catch(() => null)
       // 읽지 못했을 때는 빈 기록으로 답하지 않습니다. 화면이 잠시 뒤 다시 물어봅니다.
@@ -70,9 +85,9 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       return
     }
     if (req.action === 'menu-save') {
-      const {home, chat, pins, groups, led} = req.value || {}
+      const {home, chat, pins, groups, led, lmb} = req.value || {}
       const named = Array.isArray(groups) ? groups.slice(0,8).map(g => ({name: String(g?.name || '').slice(0,20), ids: menuList(g?.ids), folded: g?.folded === true})) : []
-      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named, led: led === true}, {userId}).catch(() => {})
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named, led: led === true, lmb: {w: Math.floor(lmb?.w) || 8, l: lmb?.l >= 0 ? Math.floor(lmb.l) : 6, wu: lmb?.wu === 'tokens' ? 'tokens' : 'messages', lu: lmb?.lu === 'tokens' ? 'tokens' : 'messages', on: lmb?.on !== false}}, {userId}).catch(() => {})
       return
     }
   }
