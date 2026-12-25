@@ -28,8 +28,9 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       return
     }
     if (req.action === 'menu-save') {
-      const {home, chat} = req.value || {}
-      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat)}, {userId}).catch(() => {})
+      const {home, chat, groups} = req.value || {}
+      const named = Array.isArray(groups) ? groups.slice(0,8).map(g => ({name: String(g?.name || '').slice(0,20), ids: menuList(g?.ids)})) : []
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), groups: named}, {userId}).catch(() => {})
       return
     }
   }
