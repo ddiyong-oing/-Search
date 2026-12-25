@@ -139,6 +139,8 @@ html[data-puppy-menu="home"] [data-component="LandingPageCharacters"]{padding-to
 html[data-puppy-menu="home"] [data-component="LandingPageHeader"]{display:block;position:relative;z-index:6;margin:0 calc(50% - 50cqw) 14px!important;padding:0!important}
 html[data-puppy-menu="home"] [data-component="LandingPageTabs"] button[class*="_iconButton_"]:not([aria-haspopup]){display:none!important}
 puppy-bar{display:block}
+html[data-puppy-menu="home"] [data-component="LandingPage"]{scrollbar-width:none}
+html[data-puppy-menu="home"] [data-component="LandingPage"]::-webkit-scrollbar{display:none}
 puppy-pop{position:fixed;z-index:2147483500;top:0;left:0}
 [data-puppy-top]{display:none;position:absolute;right:14px;bottom:calc(var(--lcs-input-safe-zone,100px) + 46px);z-index:32;width:30px;height:30px;padding:0;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;color:var(--ky-ink,var(--lumiverse-text));border:1px solid var(--ky-line,var(--lumiverse-border));background:color-mix(in srgb,var(--ky-page,var(--lumiverse-bg)) 50%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 [data-component="ScrollToBottom"]~[data-puppy-top]{display:flex}
@@ -170,8 +172,7 @@ html[data-puppy-skin] [data-component="LandingPage"] [class*="_cardMeta_"]{margi
 html[data-puppy-skin] [data-component="LandingPage"] [class*="_cardTime_"]{color:var(--pb-body);font-size:calc(12px * var(--lumiverse-font-scale,1))}
 html[data-puppy-skin] [data-component="LandingPage"] [class*="_chatCountBadge_"]{background:var(--pb-card);border-color:var(--pb-line)}
 
-${PICKER}{overflow:visible;margin-top:72px;height:min(660px,calc(100% - 72px))!important;border:0;border-radius:24px;background:var(--pb-page);color:var(--pb-ink);box-shadow:0 18px 44px color-mix(in srgb,var(--pb-ink) 24%,transparent)}
-${PICKER}::before{content:"";position:absolute;left:22px;top:-73px;width:104px;height:74px;background:var(--pb-peek) top center/104px 104px no-repeat;pointer-events:none}
+${PICKER}{height:min(660px,100%)!important;border:0;border-radius:24px;background:var(--pb-page);color:var(--pb-ink);box-shadow:0 18px 44px color-mix(in srgb,var(--pb-ink) 24%,transparent)}
 ${PICKER}>[class*="_header_"]{padding:16px 60px 12px 20px;gap:2px;border:0}
 ${PICKER} [class*="_title_"]{font-size:calc(19px * var(--lumiverse-font-scale,1));line-height:1.35;font-weight:600;color:var(--pb-ink)}
 ${PICKER} h3[data-puppy-name]{font-size:0}
@@ -221,7 +222,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:14px;pointer-events:none}
 .bar{position:relative;background:var(--page);border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none}
 .bar,.bar *{touch-action:pan-x}
-.row{display:flex;align-items:center;padding:calc(6px + var(--app-interactive-safe-top,0px)) 18px 0 12px}
+.row{display:flex;align-items:center;padding:calc(6px + var(--app-interactive-safe-top,0px)) 14px 0 12px}
 nav{display:flex;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav.long{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
@@ -232,21 +233,22 @@ nav .tx{color:var(--soft)}
 nav button:active{background:var(--tint)}
 nav p{margin:0;padding:0 8px;height:58px;display:flex;align-items:center;font-size:13px;color:var(--soft)}
 .fold{display:flex;align-items:center;justify-content:center;width:100%;height:22px;color:var(--soft)}
-.more{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;margin:4px 20px 0;padding:4px 0;border-top:1px solid var(--line);animation:open .18s ease-out}
-.more{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 16px 4px;animation:open .18s ease-out}
+.more{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}.more::-webkit-scrollbar{display:none}
 .more,.more *{touch-action:none;-webkit-touch-callout:none}
 .more.tall,.more.tall *{touch-action:pan-y}
-.more h2{height:30px;grid-column:1/-1;justify-self:start;margin:7px 0 0;font-weight:400}
-.more h2 button{height:30px;padding:0 10px 0 0;font-size:12px;line-height:17px;font-weight:600;color:var(--accent)}
-.more h2 input{width:150px;height:28px;margin:1px 0;padding:0 8px;border:1px solid var(--accent);border-radius:8px;outline:0;background:var(--page);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;touch-action:auto;user-select:text;-webkit-user-select:text}
-.more h2.none{display:none}.sorting h2.none{display:block}
-.more>button{height:42px;display:flex;align-items:center;gap:9px;border-radius:10px;color:var(--ink)}
-.more>button .ic{height:auto;color:var(--soft)}
-.more>button .ic svg,.more>button .ic img{width:17px;height:17px}
-.more>button .ic>span{width:17px!important;height:17px!important}
-.more>button .tx{max-width:92px;font-size:14px;line-height:20px;letter-spacing:-.01em}
-.more>button:active{opacity:.6}
-.more>button.lift{opacity:.28}
+.box{min-width:0;padding:6px 6px;border:1px solid var(--line);border-radius:16px}
+.box.none{display:none}.sorting .box.none{display:block;min-height:52px}
+.box h2{display:flex;height:32px;margin:0;font-weight:400}
+.box h2 button{max-width:100%;height:32px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:17px;font-weight:600;color:var(--accent)}
+.box h2 input{width:100%;height:30px;margin:1px 0;padding:0 9px;border:1px solid var(--accent);border-radius:9px;outline:0;background:var(--page);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;touch-action:auto;user-select:text;-webkit-user-select:text}
+.box>button{width:100%;height:38px;padding:0 10px;display:flex;align-items:center;gap:11px;border-radius:10px;color:var(--ink)}
+.box>button .ic{flex:none;height:auto;color:var(--soft)}
+.box>button .ic svg,.box>button .ic img{width:18px;height:18px}
+.box>button .ic>span{width:18px!important;height:18px!important}
+.box>button .tx{min-width:0;font-size:14px;line-height:20px;letter-spacing:-.01em}
+.box>button:active{background:var(--tint)}
+.box>button.lift{opacity:.28}
 .ghost{position:fixed;z-index:3;left:0;top:0;height:42px;padding:0 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--accent);border-radius:12px;background:var(--page);color:var(--ink);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 20%,transparent);pointer-events:none}
 .ghost .ic svg,.ghost .ic img{width:17px;height:17px}.ghost .tx{font-size:14px;line-height:20px}
 @keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -370,11 +372,11 @@ function toolbox(ctx,onReady){
  function moreList(all){
    const box=node('div','more')
    placed(all).forEach((list,i)=>{
-     const h=node('h2',list.length?'':'none'),title=picks.groups[i].name||GROUPS[i].title,b=node('button','',title)
-     h.dataset.group=i;b.type='button';b.title='이름 바꾸기';b.setAttribute('aria-label',title+', 이름 바꾸기')
-     b.onclick=()=>rename(h,i);h.append(b);box.append(h)
+     const part=node('section','box'+(list.length?'':' none')),h=node('h2'),title=picks.groups[i].name||GROUPS[i].title,b=node('button','',title)
+     part.dataset.group=i;b.type='button';b.title='이름 바꾸기';b.setAttribute('aria-label',title+', 이름 바꾸기')
+     b.onclick=()=>rename(h,i);h.append(b);part.append(h);box.append(part)
      for(const t of list){
-       const c=cell(t,()=>go(t.id));c.dataset.id=t.id;box.append(c)
+       const c=cell(t,()=>go(t.id));c.dataset.id=t.id;part.append(c)
      }
    })
    return box
@@ -428,18 +430,19 @@ function toolbox(ctx,onReady){
  function moveLift(e){
    ghost.style.transform='translate('+(e.clientX-ghost.offsetWidth/2)+'px,'+(e.clientY-58)+'px)'
    const box=lift.closest('.more');if(!box)return
-   const at=barRoot.elementFromPoint(e.clientX,e.clientY)?.closest('.more>button,.more>h2')
+   const at=barRoot.elementFromPoint(e.clientX,e.clientY)?.closest('.box>button,.box>h2,.box')
    if(!at||at===lift)return
    if(at.matches('h2')){if(at.nextElementSibling!==lift)at.after(lift);return}
-   const q=at.getBoundingClientRect(),after=e.clientX>q.left+q.width/2
+   if(at.matches('.box')){if(at.lastElementChild!==lift&&e.clientY>at.lastElementChild.getBoundingClientRect().bottom)at.append(lift);return}
+   const q=at.getBoundingClientRect(),after=e.clientY>q.top+q.height/2
    if(after?at.nextElementSibling!==lift:at.previousElementSibling!==lift)after?at.after(lift):at.before(lift)
  }
  function endLift(keep){
    const box=lift.closest('.more')
    ghost.remove();ghost=null;lift=null
    if(keep&&box){
-     const now=picks.groups.map(()=>[]);let i=0
-     for(const el of box.children){if(el.matches('h2'))i=+el.dataset.group;else now[i].push(el.dataset.id)}
+     const now=picks.groups.map(()=>[])
+     for(const part of box.children)for(const el of part.children)if(el.dataset.id)now[+part.dataset.group].push(el.dataset.id)
      const shown=new Set(now.flat())
      picks.groups.forEach((g,k)=>{g.ids=[...now[k],...g.ids.filter(id=>!shown.has(id))]})
      save()
@@ -452,7 +455,7 @@ function toolbox(ctx,onReady){
  strip.addEventListener('pointerdown',e=>{
    if(lift||e.isPrimary===false)return
    from={x:e.clientX,y:e.clientY};swiped=false;clearTimeout(hold)
-   const b=e.target.closest?.('.more>button')
+   const b=e.target.closest?.('.box>button')
    if(b&&!busy)hold=setTimeout(()=>{if(from&&!swiped&&b.isConnected)startLift(b,e)},380)
  },opts)
  strip.addEventListener('pointermove',e=>{
@@ -639,6 +642,64 @@ function toolbox(ctx,onReady){
  }
 }
 
+// 안드로이드 뒤로가기: 기능창이나 창을 열 때 방문 기록을 하나 남겨, 뒤로 가면 그 창만 닫습니다.
+// 앱은 뒤로 갈 기록이 없을 때만 'Reload / Change server' 메뉴를 띄웁니다.
+function backKey(){
+ const ac=new AbortController()
+ const DRAWER='[data-lumiverse-surface="viewport-drawer"]'
+ const depth=()=>+history.state?.puppyBack||0
+ const place=()=>location.pathname+location.search+'#'+(history.state?.idx??'')
+ let at=place(),moving=0,wrap=null,frame=0,closing=new WeakSet()
+ const wrapWatch=new MutationObserver(check)
+ function drawer(){
+   const w=document.querySelector(DRAWER)?.parentElement
+   if(w!==wrap){wrapWatch.disconnect();wrap=w||null;if(w)wrapWatch.observe(w,{attributes:true,attributeFilter:['class']})}
+   return !!w&&/(^|\s)_wrapperOpen_/.test(w.className)&&!/(^|\s)_wrapperPinned_/.test(w.className)
+ }
+ const CLOSE='button[class*="_closeBtn_"]'
+ // 화면을 덮는 창들. 아래에 깔린 것부터 순서대로 돌려줍니다.
+ function windows(){
+   const out=[]
+   for(const el of document.body.children){
+     if(closing.has(el)||!el.matches('[data-modal]')&&!el.querySelector(CLOSE))continue
+     if(el.id==='root'||el.id==='app'||el.querySelector(DRAWER))continue
+     const q=el.getBoundingClientRect(),css=getComputedStyle(el)
+     if(css.position!=='fixed'||css.visibility==='hidden'||q.width<innerWidth*.8||q.height<innerHeight*.5)continue
+     out.push({el,z:+css.zIndex||0})
+   }
+   return out.sort((a,b)=>a.z-b.z).map(x=>x.el)
+ }
+ const layers=()=>(drawer()?1:0)+windows().length
+ function closeTop(){
+   const el=windows().pop()
+   if(el){
+     closing.add(el)
+     const b=[...el.querySelectorAll(CLOSE)].find(x=>x.getClientRects().length)
+     if(b){b.click();return}
+     el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))
+     el.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+   }else if(drawer())wrap.querySelector('[class*="_drawerTab_"]')?.click()
+ }
+ // 열린 창 수와 남긴 기록 수를 맞춥니다. 닫히는 움직임이 끝날 때까지는 기다립니다.
+ function wait(ms){clearTimeout(moving);moving=setTimeout(()=>{moving=0;closing=new WeakSet();check()},ms)}
+ function check(){
+   at=place()
+   if(moving)return
+   const want=layers(),have=depth()
+   if(want>have){for(let i=have;i<want;i++)history.pushState({...history.state,puppyBack:i+1},'')}
+   else if(want<have){wait(500);history.go(want-have)}
+ }
+ window.addEventListener('popstate',()=>{
+   const now=place()
+   if(now!==at){at=now;wait(120);return}
+   if(layers()>depth()){closeTop();wait(450)}
+ },{signal:ac.signal})
+ const bodyWatch=new MutationObserver(()=>{frame||=requestAnimationFrame(()=>{frame=0;check()})})
+ bodyWatch.observe(document.body,{childList:true,subtree:true})
+ check()
+ return {dispose(){ac.abort();bodyWatch.disconnect();cancelAnimationFrame(frame);wrapWatch.disconnect();clearTimeout(moving);moving=1}}
+}
+
 export function setup(ctx){
  const ac=new AbortController(), opts={signal:ac.signal}
  const host=node('div'),root=host.attachShadow({mode:'open'})
@@ -731,6 +792,8 @@ export function setup(ctx){
  const observer=new MutationObserver(mount)
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-spindle-scope','aria-pressed']})
  mount()
+ let back=null
+ try{back=backKey()}catch(e){console.warn('[버니 툴박스] 뒤로가기를 바꾸지 못했어요',e)}
  try{tools=toolbox(ctx,()=>queueMicrotask(mount));mount();tools.sync()}catch(e){console.warn('[버니 툴박스] 아이콘 메뉴를 켜지 못했어요',e)}
  const exit=()=>button('닫기','close',close)
  const note=t=>node('div','note',t)
@@ -980,7 +1043,7 @@ export function setup(ctx){
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
  },{signal:ac.signal,capture:true})
  return ()=>{
-   observer.disconnect();ac.abort();detach();tools?.dispose();host.remove();style.remove()
+   observer.disconnect();ac.abort();detach();tools?.dispose();back?.dispose();host.remove();style.remove()
    if(typeof off==='function')off()
    for(const job of requests.values()){clearTimeout(job.timer);job.reject(Error('종료'))}
    requests.clear()
