@@ -27,10 +27,22 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
       return
     }
+    if (req.action === 'cmd-load') {
+      const data = await spindle.userStorage.getJson('commands.json', {userId, fallback: null}).catch(() => null)
+      spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
+      return
+    }
+    if (req.action === 'cmd-save') {
+      const {list, ids} = req.value || {}
+      const names = (Array.isArray(list) ? list : []).slice(0,300).map(c => [String(c?.[0] || '').slice(0,80), String(c?.[1] || '').slice(0,20000)])
+      const marks = Object.fromEntries(Object.entries(ids && typeof ids === 'object' ? ids : {}).filter(([k,n]) => k.length <= 128 && Number.isInteger(n) && names[n]).slice(-3000))
+      await spindle.userStorage.setJson('commands.json', {list: names, ids: marks}, {userId}).catch(() => {})
+      return
+    }
     if (req.action === 'menu-save') {
-      const {home, chat, groups} = req.value || {}
+      const {home, chat, pins, groups} = req.value || {}
       const named = Array.isArray(groups) ? groups.slice(0,8).map(g => ({name: String(g?.name || '').slice(0,20), ids: menuList(g?.ids), folded: g?.folded === true})) : []
-      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), groups: named}, {userId}).catch(() => {})
+      await spindle.userStorage.setJson('menu.json', {home: menuList(home), chat: menuList(chat), pins: menuList(pins), groups: named}, {userId}).catch(() => {})
       return
     }
   }
