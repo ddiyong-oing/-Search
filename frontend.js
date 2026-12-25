@@ -233,15 +233,24 @@ nav .tx{color:var(--soft)}
 nav button:active{background:var(--tint)}
 nav p{margin:0;padding:0 8px;height:58px;display:flex;align-items:center;font-size:13px;color:var(--soft)}
 .fold{display:flex;align-items:center;justify-content:center;width:100%;height:22px;color:var(--soft)}
-.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 16px 4px;animation:open .18s ease-out}
+.more{display:flex;align-items:flex-start;gap:8px;margin:6px 16px 4px;animation:open .18s ease-out}
 .more{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}.more::-webkit-scrollbar{display:none}
 .more,.more *{touch-action:none;-webkit-touch-callout:none}
 .more.tall,.more.tall *{touch-action:pan-y}
-.box{min-width:0;padding:6px 6px;border:1px solid var(--line);border-radius:16px}
+.more.still{animation:none}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.more.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.more.even .col{display:contents}
+.box.folded>button{display:none}
+.box .cap{display:flex;height:34px}
+.box .cap>button{flex:1;min-width:34px;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;color:var(--soft)}
+.box .cap>button svg{transition:transform .18s ease-out}
+.box.folded .cap>button svg{transform:rotate(180deg)}
+.box{min-width:0;padding:5px 6px;border:1px solid var(--line);border-radius:16px}
 .box.none{display:none}.sorting .box.none{display:block;min-height:52px}
-.box h2{display:flex;height:32px;margin:0;font-weight:400}
-.box h2 button{max-width:100%;height:32px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:17px;font-weight:600;color:var(--accent)}
-.box h2 input{width:100%;height:30px;margin:1px 0;padding:0 9px;border:1px solid var(--accent);border-radius:9px;outline:0;background:var(--page);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;touch-action:auto;user-select:text;-webkit-user-select:text}
+.box h2{display:flex;min-width:0;height:34px;margin:0;font-weight:400}
+.box h2 button{max-width:100%;height:34px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:17px;font-weight:600;color:var(--accent)}
+.box h2 input{width:100%;height:30px;margin:2px 0;padding:0 9px;border:1px solid var(--accent);border-radius:9px;outline:0;background:var(--page);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;touch-action:auto;user-select:text;-webkit-user-select:text}
 .box>button{width:100%;height:38px;padding:0 10px;display:flex;align-items:center;gap:11px;border-radius:10px;color:var(--ink)}
 .box>button .ic{flex:none;height:auto;color:var(--soft)}
 .box>button .ic svg,.box>button .ic img{width:18px;height:18px}
@@ -252,7 +261,7 @@ nav p{margin:0;padding:0 8px;height:58px;display:flex;align-items:center;font-si
 .ghost{position:fixed;z-index:3;left:0;top:0;height:42px;padding:0 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--accent);border-radius:12px;background:var(--page);color:var(--ink);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 20%,transparent);pointer-events:none}
 .ghost .ic svg,.ghost .ic img{width:17px;height:17px}.ghost .tx{font-size:14px;line-height:20px}
 @keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.more{animation:none}}
+@media(prefers-reduced-motion:reduce){.more{animation:none}.box .cap>button svg{transition:none}}
 .gear{flex:0 0 40px;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .gear svg{box-sizing:content-box;padding:7px;border-radius:50%;background:var(--tint)}
 .head .gear{height:40px}.head .gear svg{padding:4px;background:none}
@@ -290,7 +299,7 @@ function toolbox(ctx,onReady){
  // 고른 목록: 화면에는 바로 쓰고, 확장 저장소에도 남깁니다.
  const clean=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.length<200))].slice(0,60):null
  const name=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,20):''
- const readGroups=v=>GROUPS.map((g,i)=>({name:name(v?.[i]?.name),ids:clean(v?.[i]?.ids)||[...g.ids]}))
+ const readGroups=v=>GROUPS.map((g,i)=>({name:name(v?.[i]?.name),ids:clean(v?.[i]?.ids)||[...g.ids],folded:v?.[i]?.folded===true}))
  const read=v=>({home:clean(v?.home)||[...START.home],chat:clean(v?.chat)||[...START.chat],groups:readGroups(v?.groups)})
  let picks,touched=false
  try{picks=read(JSON.parse(localStorage.getItem('puppy-menu')||'null'))}catch{picks=read(null)}
@@ -370,20 +379,32 @@ function toolbox(ctx,onReady){
    return out
  }
  function moreList(all){
-   const box=node('div','more')
-   placed(all).forEach((list,i)=>{
-     const part=node('section','box'+(list.length?'':' none')),h=node('h2'),title=picks.groups[i].name||GROUPS[i].title,b=node('button','',title)
+   const box=node('div','more'),cols=[node('div','col'),node('div','col')],lists=placed(all)
+   // 모두 펼쳤을 때는 옆 칸과 키를 맞추고, 하나라도 접으면 아래 칸이 위로 올라옵니다.
+   box.classList.toggle('even',!lists.some((list,i)=>list.length&&picks.groups[i].folded))
+   box.append(...cols)
+   lists.forEach((list,i)=>{
+     const part=node('section','box'+(list.length?'':' none')),head=node('div','cap'),h=node('h2'),title=picks.groups[i].name||GROUPS[i].title,b=node('button','',title)
      part.dataset.group=i;b.type='button';b.title='이름 바꾸기';b.setAttribute('aria-label',title+', 이름 바꾸기')
-     b.onclick=()=>rename(h,i);h.append(b);part.append(h);box.append(part)
+     b.onclick=()=>rename(h,i);h.append(b)
+     const f=node('button'),label=()=>{const on=picks.groups[i].folded;part.classList.toggle('folded',on);f.title=title+(on?' 펼치기':' 접기');f.setAttribute('aria-label',f.title);f.setAttribute('aria-expanded',String(!on))}
+     f.type='button';f.innerHTML='<svg aria-hidden="true" width="13" height="8" viewBox="0 0 13 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l4.5-4L11 6"/></svg>'
+     f.onclick=()=>{
+       if(busy)return
+       picks.groups[i].folded=!picks.groups[i].folded;save();label()
+       box.classList.toggle('even',!lists.some((l,k)=>l.length&&picks.groups[k].folded));fit(box)
+     }
+     label();head.append(h,f);part.append(head);part.style.order=i;cols[i%2].append(part)
      for(const t of list){
        const c=cell(t,()=>go(t.id));c.dataset.id=t.id;part.append(c)
      }
    })
    return box
  }
+ function fit(list){list.classList.remove('tall');list.classList.toggle('tall',list.scrollHeight>list.clientHeight+1)}
  function drawBar(all){
    if(busy){later=true;return}
-   const show=chosen('home',all),x=strip.querySelector('nav')?.scrollLeft||0,y=strip.querySelector('.more')?.scrollTop||0
+   const show=chosen('home',all),x=strip.querySelector('nav')?.scrollLeft||0,had=!!strip.querySelector('.more'),y=strip.querySelector('.more')?.scrollTop||0
    const row=node('div','row'),nav=navOf(show,'바로가기')
    nav.classList.toggle('long',show.length>6)
    if(!show.length)nav.append(node('p','','토끼를 눌러 아이콘을 골라줘'))
@@ -391,7 +412,7 @@ function toolbox(ctx,onReady){
    strip.replaceChildren(row,...(wide?[moreList(all)]:[]),foldButton(!wide))
    nav.scrollLeft=x
    const list=strip.querySelector('.more')
-   if(list){list.classList.toggle('tall',list.scrollHeight>list.clientHeight+1);list.scrollTop=y}
+   if(list){list.classList.toggle('still',had);fit(list);list.scrollTop=y}
    if(opened==='home')anchor=wide?row:strip
  }
  // 이름 바꾸기나 순서 바꾸기를 하는 동안에는 줄을 다시 그리지 않습니다.
@@ -430,9 +451,9 @@ function toolbox(ctx,onReady){
  function moveLift(e){
    ghost.style.transform='translate('+(e.clientX-ghost.offsetWidth/2)+'px,'+(e.clientY-58)+'px)'
    const box=lift.closest('.more');if(!box)return
-   const at=barRoot.elementFromPoint(e.clientX,e.clientY)?.closest('.box>button,.box>h2,.box')
+   const at=barRoot.elementFromPoint(e.clientX,e.clientY)?.closest('.box>button,.box>.cap,.box')
    if(!at||at===lift)return
-   if(at.matches('h2')){if(at.nextElementSibling!==lift)at.after(lift);return}
+   if(at.matches('.cap')){if(at.nextElementSibling!==lift)at.after(lift);return}
    if(at.matches('.box')){if(at.lastElementChild!==lift&&e.clientY>at.lastElementChild.getBoundingClientRect().bottom)at.append(lift);return}
    const q=at.getBoundingClientRect(),after=e.clientY>q.top+q.height/2
    if(after?at.nextElementSibling!==lift:at.previousElementSibling!==lift)after?at.after(lift):at.before(lift)
@@ -442,7 +463,7 @@ function toolbox(ctx,onReady){
    ghost.remove();ghost=null;lift=null
    if(keep&&box){
      const now=picks.groups.map(()=>[])
-     for(const part of box.children)for(const el of part.children)if(el.dataset.id)now[+part.dataset.group].push(el.dataset.id)
+     for(const part of box.querySelectorAll('.box'))for(const el of part.children)if(el.dataset.id)now[+part.dataset.group].push(el.dataset.id)
      const shown=new Set(now.flat())
      picks.groups.forEach((g,k)=>{g.ids=[...now[k],...g.ids.filter(id=>!shown.has(id))]})
      save()
