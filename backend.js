@@ -19,8 +19,29 @@ async function bookmarks(userId, req) {
   await spindle.userStorage.setJson(path, marks, {userId})
   return marks
 }
-// 가계부: 메시지마다 한 줄. 오래된 것부터 지워 3000턴까지 남깁니다.
-async function record(userId, value) {
+// 가계부: 메시지마다 한 줄, 최근 3000턴까지. 넘으면 오래된 것부터 달마다 채팅별 합계로 접습니다.
+// 접은 기록: {cut: 접은 것 중 가장 늦은 시각, m: {'2026-10': {채팅: {w, n:턴, p:금액 있는 턴, won, usd:환율 없던 달러, sum:전체 달러, in, out}}}}
+// cut 이하의 답장은 이미 접혀 있으므로 다시 세지 않습니다.
+const last = e => Math.max(...Object.keys(e.s).map(Number))
+async function folded(userId) {
+  const old = await spindle.userStorage.getJson('ledger-old.json', {userId, fallback: {}})
+  if (!old || typeof old !== 'object' || Array.isArray(old)) throw Error('지난 기록을 읽을 수 없어요.')
+  return {cut: Number(old.cut) || 0, m: old.m && typeof old.m === 'object' && !Array.isArray(old.m) ? old.m : {}}
+}
+function fold(old, rows, shift) {
+  for (const [, e] of rows) {
+    const at = last(e), month = new Date(at - shift * 60000).toISOString().slice(0,7), chats = old.m[month] ||= {}
+    const x = chats[e.c] ||= {w: '', n: 0, p: 0, won: 0, usd: 0, sum: 0, in: 0, out: 0}, all = Object.values(e.s), paid = all.filter(v => v[0] !== null)
+    if (e.w) x.w = e.w
+    x.n++
+    if (paid.length) x.p++
+    for (const v of paid) { x.sum += v[0]; if (v[1]) x.won += v[0] * v[1]; else x.usd += v[0] }
+    for (const v of all) { x.in += v[2]; x.out += v[3] }
+    old.cut = Math.max(old.cut, at)
+  }
+}
+async function record(userId, value, zone) {
+  const old = await folded(userId)
   const all = await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}})
   if (!all || typeof all !== 'object' || Array.isArray(all)) throw Error('가계부를 읽을 수 없어요.')
   const amount = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null
@@ -28,13 +49,28 @@ async function record(userId, value) {
     if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id) || !e?.s || typeof e.s !== 'object') continue
     const s = {}
     for (const [at, v] of Object.entries(e.s).slice(-60))
-      if (/^\d{12,14}$/.test(at) && Array.isArray(v)) s[at] = [amount(v[0]), amount(v[1]), amount(v[2]) || 0, amount(v[3]) || 0, String(v[4] || '').slice(0,120)]
+      if (/^\d{12,14}$/.test(at) && Array.isArray(v) && (Number(at) > old.cut || all[id]?.s?.[at])) s[at] = [amount(v[0]), amount(v[1]), amount(v[2]) || 0, amount(v[3]) || 0, String(v[4] || '').slice(0,120)]
     if (Object.keys(s).length) all[id] = {c: String(e.c || '').slice(0,128), w: String(e.w || '').slice(0,60), t: String(e.t || '').slice(0,70), s: {...all[id]?.s, ...s}}
   }
-  const last = e => Math.max(...Object.keys(e.s).map(Number))
-  const rows = Object.entries(all)
-  const kept = rows.length > 3000 ? rows.sort((a,b) => last(b[1]) - last(a[1])).slice(0,3000) : rows
+  // 접은 직후 저장이 끊겼다면 남아 있는 줄은 이미 합계에 든 것입니다.
+  let kept = Object.entries(all).filter(([, e]) => last(e) > old.cut)
+  if (kept.length > 3000) {
+    const shift = Number.isInteger(zone) && Math.abs(zone) <= 900 ? zone : 0
+    kept.sort((a,b) => last(b[1]) - last(a[1]))
+    const edge = last(kept[3000][1]), gone = kept.filter(([, e]) => last(e) <= edge)
+    kept = kept.filter(([, e]) => last(e) > edge)
+    fold(old, gone.reverse(), shift)
+    await spindle.userStorage.setJson('ledger-old.json', old, {userId})
+  }
   await spindle.userStorage.setJson('ledger.json', Object.fromEntries(kept), {userId})
+}
+// 비우기: 달 합계만, 또는 전부. cut 을 남겨 두어 비운 답장을 다시 세지 않습니다.
+async function wipe(userId, everything) {
+  const old = await folded(userId), all = everything ? await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}}) : {}
+  const cut = everything ? Math.max(old.cut, Date.now(), ...Object.values(all || {}).filter(e => e?.s).map(last).filter(Number.isFinite)) : old.cut
+  await spindle.userStorage.setJson('ledger-old.json', {cut, m: {}}, {userId})
+  if (everything) await spindle.userStorage.setJson('ledger.json', {}, {userId})
+  return cut
 }
 const menuList = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 200).slice(0,60) : []
 spindle.onFrontendMessage(async (req, userId, session) => {
@@ -62,14 +98,18 @@ spindle.onFrontendMessage(async (req, userId, session) => {
     if (req.action === 'led-load') {
       const data = await spindle.userStorage.getJson('ledger.json', {userId, fallback: {}}).catch(() => null)
       // 읽지 못했을 때는 빈 기록으로 답하지 않습니다. 화면이 잠시 뒤 다시 물어봅니다.
-      if (data) spindle.sendToFrontend({token: req.token, data}, userId, {frontendSessionId: session})
+      const old = data && await folded(userId).catch(() => null)
+      if (data && old) spindle.sendToFrontend({token: req.token, data: Object.fromEntries(Object.entries(data).filter(([, e]) => !old.cut || !e?.s || last(e) > old.cut)), old}, userId, {frontendSessionId: session})
       return
     }
-    if (req.action === 'led-add') {
-      const key = userId + '/ledger'
-      const task = (pending.get(key) || Promise.resolve()).catch(() => {}).then(() => record(userId, req.value))
+    if (req.action === 'led-add' || req.action === 'led-clear') {
+      const key = userId + '/ledger', clear = req.action === 'led-clear'
+      if (clear && req.scope !== 'old' && req.scope !== 'all') return
+      const task = (pending.get(key) || Promise.resolve()).catch(() => {}).then(() => clear ? wipe(userId, req.scope === 'all') : record(userId, req.value, req.zone))
       pending.set(key, task)
-      try { await task } catch {} finally { if (pending.get(key) === task) pending.delete(key) }
+      let cut = null
+      try { cut = await task } catch {} finally { if (pending.get(key) === task) pending.delete(key) }
+      if (clear) spindle.sendToFrontend({token: req.token, data: cut}, userId, {frontendSessionId: session})
       return
     }
     if (req.action === 'cmd-load') {
