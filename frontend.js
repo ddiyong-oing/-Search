@@ -1694,12 +1694,12 @@ function backKey(){
    if(w!==wrap){wrapWatch.disconnect();wrap=w||null;if(w)wrapWatch.observe(w,{attributes:true,attributeFilter:['class']})}
    return !!w&&/(^|\s)_wrapperOpen_/.test(w.className)&&!/(^|\s)_wrapperPinned_/.test(w.className)
  }
- const CLOSE='button[class*="_closeBtn_"]'
+ const CLOSE='button[class*="_closeBtn_"],button[class*="_presetManagerClose_"]'
  // 화면을 덮는 창들. 아래에 깔린 것부터 순서대로 돌려줍니다.
  function windows(){
    const out=[]
    for(const el of document.body.children){
-     if(closing.has(el)||!el.matches('[data-modal]')&&!el.querySelector(CLOSE))continue
+     if(closing.has(el)||!el.matches('[data-modal]')&&!el.querySelector(CLOSE+',[class*="_presetNameModal_"]'))continue
      if(el.id==='root'||el.id==='app'||el.querySelector(DRAWER))continue
      const q=el.getBoundingClientRect(),css=getComputedStyle(el)
      if(css.position!=='fixed'||css.visibility==='hidden'||q.width<innerWidth*.8||q.height<innerHeight*.5)continue
@@ -2873,6 +2873,166 @@ ${E} [data-puppy-ends]>button{flex:1;height:46px;${plain};font-size:13.5px}
 ${E} [data-puppy-ends]>button:not([hidden])+button{border-left:1px solid var(--pb-line)}
 ${E} [data-puppy-ends]>button[data-puppy-do=delete]{color:#b23030}
 `})()
+// 프리셋 라이브러리: 이것도 루미버스 창 그대로이고, 숨은 메뉴를 화살표로 꺼내 줍니다.
+const shelfStyle=(()=>{
+ const S='html[data-puppy-skin]',c=n=>'[class*="_'+n+'_"]',M=S+' '+c('presetManagerModal'),T=M+'>'+c('presetManagerToolbar'),ON=T+c('presetManagerToolbarSelecting'),K=M+' '+c('presetManagerCard')
+ const NAME=S+' '+c('presetNameModal'),ASK=S+' body:is(:has('+c('presetManagerModal')+'),:has('+c('wrapperOpen')+' [data-puppy-loom]))>div>'+c('modal')+':has('+c('confirmBtn')+')',MENU=S+' body:has('+c('presetManagerModal')+')>'+c('contextMenu')
+ const mask=d=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>')+'")'
+ const ico=(d,z)=>'content:"";flex:none;width:'+z+'px;height:'+z+'px;background:currentColor;-webkit-mask:'+mask(d)+' center/contain no-repeat;mask:'+mask(d)+' center/contain no-repeat'
+ const plain='border:0;background:none;box-shadow:none;color:var(--pb-ink)'
+ const btn='flex:1;min-width:0;height:46px;padding:0 10px;border-radius:23px;box-shadow:none;transform:none;filter:none;font-family:inherit;font-size:14.5px;font-weight:600;letter-spacing:-.01em'
+ return `
+${S} :is(${c('presetManagerModal')},${c('presetNameModal')}),${ASK}{--mark:var(--pb-red,var(--pb-accent));letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--pb-ink)}
+${M}{--pt:0px;height:min(780px,90vh);border:1px solid var(--pb-line);background:var(--pb-page)!important;backdrop-filter:none}
+@media (max-width:600px),(pointer:coarse){
+${S} body>div:has(>${c('presetManagerModal')}){padding:0}
+${M}{--pt:calc(var(--app-interactive-safe-top,env(safe-area-inset-top,0px))/var(--lumiverse-ui-scale,1));height:100%!important;max-width:none!important;max-height:none!important;padding-top:var(--pt);border:0;border-radius:0;box-shadow:none}
+}
+${M} button{letter-spacing:inherit;font-family:inherit}
+${M}>${c('presetManagerHeader')}{position:absolute;z-index:3;top:var(--pt);left:0;right:0;height:60px;padding:0 8px 0 18px;border:0;background:none;pointer-events:none}
+${M}:has(>${c('presetManagerToolbarSelecting')})>${c('presetManagerHeader')}{display:none}
+${M} ${c('presetManagerTitle')}{font-size:18.5px;line-height:26px;font-weight:600;letter-spacing:-.01em;color:var(--pb-ink)}
+${M} ${c('presetManagerSubtitle')}{display:none}
+${M} ${c('presetManagerClose')}{display:flex;align-items:center;justify-content:center;width:40px;height:44px;border:0;background:none;color:var(--mark);pointer-events:auto}
+${M} ${c('presetManagerClose')} svg{width:19px;height:19px;stroke-width:1.8}
+${T}{flex:none;flex-wrap:nowrap;justify-content:flex-end;gap:0;height:60px;padding:0 48px 0 18px;border-bottom:1px solid var(--pb-line);background:none}
+${ON}{padding-right:8px}
+${T}>${c('presetManagerBulkActions')}{flex:none;flex-wrap:nowrap;gap:0;width:auto;margin:0}
+${ON}>${c('presetManagerBulkActions')}{flex:1;width:auto;min-width:0}
+${T} :is(button,span)>svg{display:none}
+${T}>${c('presetManagerBulkActions')}>button:first-child{order:3;display:flex;align-items:center;justify-content:center;gap:0;min-width:40px;height:44px;min-height:0;padding:0;${plain};font-size:0}
+${T}:not(${c('presetManagerToolbarSelecting')})>${c('presetManagerBulkActions')}>button:first-child::before{${ico('M4 6.5l1.500 1.500L8.500 5M4 16.500l1.500 1.500 3-3M12 7h8M12 17h8',19)}}
+${ON}>${c('presetManagerBulkActions')}>button:first-child{padding:0 10px;color:var(--mark);font-size:14.5px;font-weight:600}
+${T} ${c('presetManagerSelectedCount')}{order:1;flex:1;min-width:0;padding:0;background:none;color:var(--pb-ink);font-size:18.5px;line-height:26px;font-weight:600}
+${T} ${c('presetManagerSelectAll')}{order:2;height:44px;min-height:0;padding:0 10px;${plain};color:var(--pb-body);font-size:14.5px;font-weight:600}
+${T} [data-puppy-shelfplus]{display:flex;align-items:center;justify-content:center;width:40px;height:44px;padding:0;${plain};cursor:pointer}
+${T} [data-puppy-shelfplus]::before{${ico('M12 5v14M5 12h14',20)}}
+${ON} [data-puppy-shelfplus]{display:none}
+${T}>${c('presetManagerToolbarPrimary')}{display:none}
+${M}[data-puppy-plus]>${c('presetManagerToolbar')}>${c('presetManagerToolbarPrimary')}{position:absolute;z-index:5;top:calc(var(--pt) + 56px);right:12px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;width:212px;padding:5px;border:1px solid var(--pb-line);border-radius:14px;background:var(--pb-page);box-shadow:0 8px 24px rgba(43,43,58,.16)}
+${T}>${c('presetManagerToolbarPrimary')}>button{justify-content:flex-start;height:44px;padding:0 14px;${plain};border-radius:9px;font-size:14.5px;font-weight:400}
+${T}>${c('presetManagerToolbarPrimary')}>button:first-child{height:49px;padding-bottom:5px;border-bottom:1px solid var(--pb-line);border-radius:0}
+${T}>${c('presetManagerToolbarPrimary')}>button:nth-child(2){margin-top:5px}
+/* 여러 개 고르기: 내보내기와 삭제는 맨 아래로 */
+${ON}>${c('presetManagerBulkActions')}>:is(${c('presetManagerAction')},${c('presetManagerDangerAction')}):not(:first-child){position:absolute;z-index:3;bottom:calc(14px + max(0px,env(safe-area-inset-bottom,0px))/var(--lumiverse-ui-scale,1));left:12px;width:calc(50% - 17px);${btn};border:1px solid var(--pb-line);background:var(--pb-page);color:var(--pb-ink)}
+${ON}>${c('presetManagerBulkActions')}>${c('presetManagerDangerAction')}{left:auto!important;right:12px;border-color:#b23030!important;background:#b23030!important;color:#fff!important}
+${M}:has(${c('presetManagerDangerAction')})>${c('presetManagerGrid')}{flex:1 1 0;margin-bottom:calc(71px + max(0px,env(safe-area-inset-bottom,0px))/var(--lumiverse-ui-scale,1));border-bottom:1px solid var(--pb-line)}
+/* 한 줄씩: 불빛, 이름, 개수, 화살표. 표지 그림은 보이지 않습니다. */
+${M}>${c('presetManagerGrid')}{display:block;padding:4px 12px 30px;scrollbar-width:none}
+${M}>${c('presetManagerGrid')}::-webkit-scrollbar{display:none}
+${K}{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;min-height:0;border:0;border-bottom:1px solid var(--pb-line);border-radius:0;background:none;box-shadow:none;transform:none;transition:none}
+${K} ${c('presetManagerMedia')}{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:62px;min-height:0;border:0;border-radius:0;background:none;overflow:visible}
+${K} ${c('presetManagerMedia')}>:is(svg,img,${c('presetManagerActiveBadge')}){display:none!important}
+${K} ${c('presetManagerMedia')}::before{content:"";width:11px;height:11px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--pb-body) 45%,var(--pb-page));border-radius:50%}
+${K}${c('presetManagerCardActive')} ${c('presetManagerMedia')}::before{border-color:var(--mark);background:var(--mark);box-shadow:0 0 0 3px color-mix(in srgb,var(--mark) 15%,transparent)}
+${K} ${c('presetManagerMediaSelectable')}::before{display:none}
+${K} ${c('presetManagerCardSelect')}{position:static;width:38px;height:62px}
+${K} ${c('presetManagerCardSelect')} span{width:20px;height:20px;border:1.5px solid color-mix(in srgb,var(--pb-body) 45%,var(--pb-page));border-radius:6px;background:none;backdrop-filter:none}
+${K} ${c('presetManagerCardSelect')} input:checked+span{border-color:var(--mark);background:var(--mark);color:var(--pb-page)}
+${K} ${c('presetManagerCardBody')}{flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:0;height:62px;padding:0 0 0 4px;border-radius:0;background:none}
+${K} ${c('presetManagerCardTitleRow')}{flex:1}
+${K} ${c('presetManagerCardName')}{font-size:15.5px;line-height:22px;font-weight:600;color:var(--pb-ink)}
+${K} ${c('presetManagerCardMeta')}{flex:none;margin:0;display:flex;align-items:center;height:22px;color:var(--pb-body);font-size:0;line-height:18px}
+${K} ${c('presetManagerCardMeta')}::before{content:attr(data-puppy-text);font-size:12.5px}
+${K} [data-puppy-fold]{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:62px;padding:0;${plain};cursor:pointer}
+${K} [data-puppy-fold]::before{${ico('M6 9l6 6 6-6',17)}}
+${K} [data-puppy-fold][aria-expanded=true]::before{transform:rotate(180deg)}
+${M}:has(>${c('presetManagerToolbarSelecting')}) :is([data-puppy-fold],[data-puppy-shelftools]){display:none}
+${K} [data-puppy-shelftools]{flex:0 0 100%;display:flex;padding-bottom:12px;cursor:default}
+${K} [data-puppy-shelftools][hidden]{display:none}
+${K} [data-puppy-shelftools]>button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:60px;padding:0;${plain};background:var(--pb-card);font-size:12.5px;cursor:pointer}
+${K} [data-puppy-shelftools]>button:first-child{border-radius:14px 0 0 14px}
+${K} [data-puppy-shelftools]>button:last-child{border-radius:0 14px 14px 0}
+${K} [data-puppy-do=rename]::before{${ico('M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500L17.500 10',18)}}
+${K} [data-puppy-do=copy]::before{${ico('M9 9h11v11H9zM5 15H4V4h11v1',18)}}
+${K} [data-puppy-do=download]::before{${ico('M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14',18)}}
+${K} [data-puppy-do=trash]::before{${ico('M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5',18)}}
+${K} [data-puppy-shelftools]>[data-puppy-do=trash]{color:#b23030}
+${M} ${c('presetManagerEmpty')}{color:var(--pb-body);font-size:14px;line-height:22px}
+/* 꾹 눌렀을 때 나오는 원래 메뉴도 같은 모양으로 */
+${MENU}{padding:5px;border:1px solid var(--pb-line);border-radius:14px;background:var(--pb-page);box-shadow:0 8px 24px rgba(43,43,58,.16);backdrop-filter:none}
+${MENU}>button{min-height:42px;padding:0 12px;border-radius:9px;color:var(--pb-ink);font-size:14px}
+${MENU}>button>svg{display:none}
+${MENU}>button${c('itemDanger')}{color:#b23030}
+html[data-puppy-skin][data-puppy-shelfact] body>${c('contextMenu')}{visibility:hidden}
+/* 이름 쓰는 창, 삭제 확인 창 */
+${NAME},${ASK}{width:304px!important;border:0;border-radius:20px;background:var(--pb-page)!important;box-shadow:0 18px 48px rgba(43,43,58,.28);backdrop-filter:none}
+${NAME} ${c('presetNameHeader')}{padding:22px 20px 0;border:0}
+${NAME} ${c('presetNameHeader')}>svg{display:none}
+${NAME} ${c('presetNameTitle')}{font-size:16.5px;line-height:25px;font-weight:600;color:var(--pb-ink)}
+${NAME} ${c('presetNameBody')}{gap:16px;padding:14px 18px 18px}
+${NAME} ${c('presetNameInput')}{height:48px;padding:0 14px;border:1px solid var(--pb-line);border-radius:14px;background:none;color:var(--pb-ink);font-size:15px}
+${NAME} ${c('presetNameInput')}:focus{border-color:color-mix(in srgb,var(--mark) 45%,var(--pb-line));box-shadow:none}
+${NAME} ${c('presetNameActions')}{flex-direction:row;align-items:center;gap:10px}
+${NAME} ${c('presetNameBtn')}{${btn};width:auto;border:1px solid var(--pb-line);background:none;color:var(--pb-ink)}
+${NAME} ${c('presetNameBtnSubmit')}{border-color:var(--mark);background:var(--mark);color:var(--pb-page)}
+${ASK} :is(${c('iconWrap')},${c('closeBtn')}){display:none}
+${ASK} ${c('content')}{gap:6px;padding:22px 20px 0}
+${ASK} ${c('title')}{font-size:16.5px;line-height:25px;font-weight:600;color:var(--pb-ink);text-align:left}
+${ASK} ${c('message')}{font-size:14px;line-height:22px;color:var(--pb-body);text-align:left;overflow-wrap:anywhere}
+${ASK} ${c('actions')}{flex-direction:row;gap:10px;padding:18px}
+${ASK} :is(${c('cancelBtn')},${c('confirmBtn')}){${btn};border:1px solid var(--pb-line);background:none;color:var(--pb-ink)}
+${ASK} ${c('confirmBtn')}{border-color:var(--mark);background:var(--mark);color:var(--pb-page)}
+${ASK} ${c('confirmBtn')}[style*="danger"]{border-color:#b23030;background:#b23030;color:#fff}
+`})()
+function shelf(){
+ const ac=new AbortController(),opts={signal:ac.signal},c=n=>'[class*="_'+n+'_"]',WIN='body>div>'+c('presetManagerModal')
+ const style=node('style','',shelfStyle);document.head.append(style)
+ let win=null,frame=0,swallow=0,busy=false
+ const cards=()=>win?[...win.querySelectorAll(c('presetManagerGrid')+'>[data-preset-id]')]:[]
+ const inner=new MutationObserver(()=>queue())
+ function clear(){
+   inner.disconnect();if(!win)return
+   for(const x of win.querySelectorAll('[data-puppy-shelfplus],[data-puppy-fold],[data-puppy-shelftools]'))x.remove()
+   for(const x of win.querySelectorAll('[data-puppy-text]'))delete x.dataset.puppyText
+   delete win.dataset.puppyPlus;win=null
+ }
+ function draw(){
+   const w=document.documentElement.hasAttribute('data-puppy-skin')?document.querySelector(WIN):null
+   if(w!==win){clear();win=w;if(w)inner.observe(w,{childList:true,subtree:true,characterData:true})}
+   if(!win)return
+   const bar=win.querySelector(':scope>'+c('presetManagerToolbar'))
+   if(bar&&!bar.querySelector('[data-puppy-shelfplus]')){const b=node('button');b.type='button';b.dataset.puppyShelfplus='';b.setAttribute('aria-label','추가');b.setAttribute('aria-expanded','false');b.onclick=()=>plus(!('puppyPlus' in win.dataset));bar.append(b)}
+   for(const k of cards()){
+     const m=k.querySelector(c('presetManagerCardMeta')),n=m&&/\d+/.exec(m.textContent)?.[0],t=n?'프롬프트 '+n+'개':m?.textContent||'';if(m&&m.dataset.puppyText!==t)m.dataset.puppyText=t
+     if(k.querySelector(':scope>[data-puppy-fold]'))continue
+     const f=node('button');f.type='button';f.dataset.puppyFold='';f.setAttribute('aria-label','이 프리셋 메뉴');f.setAttribute('aria-expanded','false')
+     const tools=node('div');tools.dataset.puppyShelftools='';tools.hidden=true
+     for(const [d,t] of [['rename','이름 바꾸기'],['copy','복제'],['download','내보내기'],['trash','삭제']]){const b=node('button','',t);b.type='button';b.dataset.puppyDo=d;b.onclick=()=>run(k,d);tools.append(b)}
+     f.onclick=()=>fold(f.getAttribute('aria-expanded')==='true'?null:k)
+     // 화살표를 눌렀을 때 카드까지 눌려서 프리셋이 바뀌면 안 됩니다.
+     for(const x of [f,tools])for(const e of ['click','touchstart','contextmenu','keydown'])x.addEventListener(e,v=>{if(e!=='keydown'||v.key==='Enter'||v.key===' ')v.stopPropagation()},{passive:true})
+     k.append(f,tools)
+   }
+ }
+ function plus(on){if(!win)return;win.toggleAttribute('data-puppy-plus',on);win.querySelector('[data-puppy-shelfplus]')?.setAttribute('aria-expanded',String(on));if(on)fold(null)}
+ function fold(k){for(const x of cards()){const f=x.querySelector(':scope>[data-puppy-fold]'),t=x.querySelector(':scope>[data-puppy-shelftools]');if(f){f.setAttribute('aria-expanded',String(x===k));t.hidden=x!==k}}}
+ // 꾹 눌러야 나오는 루미버스 메뉴를 이 카드에서 열고, 그 안의 원래 버튼을 누릅니다.
+ function run(k,kind){
+   if(busy)return
+   const id=k.dataset.presetId,root=document.documentElement,find=()=>document.querySelector('body>'+c('contextMenu')),want={rename:['pen','edit'],copy:['copy'],download:['download'],trash:['trash']}[kind]
+   if(find()||!k.isConnected)return
+   busy=true;fold(null);root.dataset.puppyShelfact='';let n=0
+   const done=()=>{busy=false;delete root.dataset.puppyShelfact}
+   const r=k.getBoundingClientRect();k.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+24,clientY:r.top+24}))
+   const go=()=>{
+     const menu=find();if(!menu){if(n++<40)requestAnimationFrame(go);else done();return}
+     const hit=[...menu.querySelectorAll(':scope>button')].filter(b=>want.some(x=>b.querySelector('svg[class*="lucide-'+x+'"]')))
+     if(hit.length===1&&k.isConnected&&k.dataset.presetId===id)hit[0].click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+     requestAnimationFrame(done)
+   };requestAnimationFrame(go)
+ }
+ document.addEventListener('pointerdown',e=>{swallow=0;if(win&&'puppyPlus' in win.dataset&&!e.target.closest?.(c('presetManagerToolbarPrimary')+',[data-puppy-shelfplus]')){plus(false);swallow=Date.now()}},{...opts,capture:true})
+ document.addEventListener('click',e=>{
+   if(swallow&&e.isTrusted&&Date.now()-swallow<700&&win?.contains(e.target)){swallow=0;e.preventDefault();e.stopImmediatePropagation();return}
+   if(win&&e.target.closest?.(c('presetManagerToolbarPrimary')+'>button'))setTimeout(()=>plus(false),0)
+ },{...opts,capture:true})
+ const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;try{draw()}catch(e){clear();console.warn('[버니 툴박스] 프리셋 라이브러리를 꾸미지 못했어요',e)}})}
+ const watch=new MutationObserver(()=>{if(document.querySelector(WIN)!==win)queue()});watch.observe(document.body,{childList:true})
+ const skin=new MutationObserver(queue);skin.observe(document.documentElement,{attributes:true,attributeFilter:['data-puppy-skin']})
+ queue()
+ return {dispose(){ac.abort();watch.disconnect();skin.disconnect();cancelAnimationFrame(frame);clear();delete document.documentElement.dataset.puppyShelfact;style.remove()}}
+}
 function loom(ctx){
  const ac=new AbortController(),opts={signal:ac.signal},DRAWER='[data-lumiverse-surface="viewport-drawer"]',c=n=>'[class*="_'+n+'_"]'
  const style=node('style','',loomStyle);document.head.append(style)
@@ -2987,8 +3147,8 @@ function loom(ctx){
  const watch=new MutationObserver(hook);watch.observe(document.body,{childList:true,subtree:true})
  const skin=new MutationObserver(queue);skin.observe(document.documentElement,{attributes:true,attributeFilter:['data-puppy-skin']})
  const vv=window.visualViewport,kb=()=>{if(panel){const k=Math.max(0,innerHeight-(vv.offsetTop+vv.height));panel.style.setProperty('--puppy-kb',(k>80?k:0)+'px')}};vv?.addEventListener('resize',kb,opts)
- hook();queue()
- return {dispose(){ac.abort();near.disconnect();watch.disconnect();skin.disconnect();cancelAnimationFrame(frame);clearTimeout(quiet);document.querySelector('[data-puppy-say]')?.remove();panel?.style.removeProperty('--puppy-kb');clear();style.remove()}}
+ hook();queue();const books=shelf()
+ return {dispose(){books.dispose();ac.abort();near.disconnect();watch.disconnect();skin.disconnect();cancelAnimationFrame(frame);clearTimeout(quiet);document.querySelector('[data-puppy-say]')?.remove();panel?.style.removeProperty('--puppy-kb');clear();style.remove()}}
 }
 
 export function setup(ctx){
