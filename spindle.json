@@ -1,7 +1,7 @@
 {
   "name": "버니 툴박스",
   "identifier": "cream_search_bookmarks",
-  "version": "1.29.1",
+  "version": "1.31.0",
   "description": "아이콘 메뉴 모음, 대화 검색, 메시지별 책갈피, 가계부",
   "author": "ddiyong-oing",
   "permissions": [
