@@ -403,7 +403,7 @@ ${MANAGE} [class*="_bulkActionBtn_"]{min-height:36px;border-color:var(--pb-line)
 ${MANAGE} [class*="_body_"]{display:flex;flex-direction:column;gap:10px;padding:10px 16px 18px}
 ${MANAGE} :is([class*="_management_"],[class*="_body_"]){position:static}
 ${MANAGE} [class*="_newChatBtn_"]{position:absolute;z-index:1;top:calc(16px + 12.8px * var(--lumiverse-font-scale,1) - 20px);right:92px;display:flex;align-items:center;justify-content:center;gap:0;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none!important;color:var(--pb-ink)!important;font-size:0}
-${MANAGE} [class*="_newChatBtn_"] svg{flex:none;width:23px;height:23px;color:inherit;stroke-width:1.8}
+${MANAGE} [class*="_newChatBtn_"] svg{flex:none;width:19px;height:19px;color:inherit;stroke-width:1.8}
 ${MANAGE} [class*="_card_"]{position:relative;flex:none;gap:10px;margin:0;padding:14px 16px 13px;border:1px solid var(--pb-line);border-radius:16px;background:var(--pb-page);cursor:pointer}
 ${MANAGE} [class*="_cardActive_"]{border-color:var(--pb-accent);background:var(--pb-card)}
 ${MANAGE} [class*="_cardSelected_"]{border-color:var(--pb-accent);background:var(--pb-card)}
@@ -437,8 +437,8 @@ ${PICKER} [class*="_card_"]::before{display:none}
 ${PICKER} [class*="_cardActive_"]{border-color:var(--pb-accent);background:var(--pb-card)}
 ${PICKER}>[class*="_list_"]{position:static}
 ${PICKER} [class*="_list_"]>[class*="_newChatCard_"]{position:absolute;z-index:1;top:calc(16px + 12.8px * var(--lumiverse-font-scale,1) - 20px);right:92px;display:flex;align-items:center;justify-content:center;gap:0;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none!important;color:var(--pb-ink)!important;animation:none}
-${PICKER} [class*="_newChatIcon_"] svg{width:23px;height:23px;stroke-width:1.8}
-${PICKER} [class*="_newChatIcon_"]{width:23px;height:23px;background:none;color:inherit}
+${PICKER} [class*="_newChatIcon_"] svg{width:19px;height:19px;stroke-width:1.8}
+${PICKER} [class*="_newChatIcon_"]{width:19px;height:19px;background:none;color:inherit}
 ${PICKER} [class*="_newChatCard_"] [class*="_cardHeader_"]{flex:none;width:0;overflow:hidden}
 ${PICKER} [class*="_cardLabel_"]{font-size:calc(16px * var(--lumiverse-font-scale,1));color:var(--pb-ink)}
 ${PICKER} [class*="_newChatCard_"] [class*="_cardLabel_"]{font-size:0}
