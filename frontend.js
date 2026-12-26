@@ -2164,13 +2164,13 @@ svg{flex:none;display:block}
 .item.before{border-bottom-color:transparent}
 .item.open{margin:8px 12px;border-width:1px;border-radius:14px}
 .item.drag{z-index:2;border-color:transparent;border-radius:14px;background:var(--pb-page);box-shadow:0 6px 18px rgba(43,43,58,.18)}
-.line{display:flex;align-items:center;min-height:64px;padding-right:4px}.open>.line{min-height:54px}
+.line{display:flex;align-items:center;min-height:54px;padding-right:4px}
 .grip{display:flex;align-items:center;justify-content:flex-end;flex:none;width:22px;height:54px;color:var(--body);opacity:.6;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .lamp{width:34px;height:48px}.lamp i{width:11px;height:11px;border:1.5px solid color-mix(in srgb,var(--body) 45%,var(--pb-page));border-radius:50%}
 .lamp[aria-checked=true] i{border-color:var(--mark);background:var(--mark);box-shadow:0 0 0 3px color-mix(in srgb,var(--mark) 15%,transparent)}
-.title{flex:1;min-width:0;min-height:64px;padding-left:4px;flex-direction:column;align-items:stretch;text-align:left}
-.title b,.title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.title b{font-size:15.5px;line-height:22px;font-weight:600}.title span{margin-top:2px;min-height:18px;font-size:12.5px;line-height:18px;color:var(--body)}
+.title{flex:1;min-width:0;min-height:54px;padding-left:4px;justify-content:flex-start;text-align:left}
+.title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title b{min-width:0;font-size:15.5px;line-height:22px;font-weight:600}
 .off :is(.title,.tag){opacity:.5}
 .tag{flex:none;min-width:46px;height:24px;margin-left:6px;padding:0 8px;border:1px solid var(--mark);border-radius:12px;color:var(--mark);font-size:12px;line-height:22px;font-weight:600;text-align:center}
 .tag.키워드{border-color:var(--card);background:var(--card);color:var(--body)}.tag.항상{background:var(--mark);color:var(--pb-page)}
@@ -2257,7 +2257,7 @@ function lorebook(ctx){
  const entryPath=e=>'/world-books/'+e.world_book_id+'/entries/'+e.id
  function save(e,patch,ms=0){
    Object.assign(e,patch)
-   if(['vectorized','content','comment','key','keysecondary','disabled'].some(k=>k in patch))e.vector_index_status=e.vectorized&&!e.disabled&&e.content.trim()?'pending':'not_enabled'
+   if(['vectorized','content','comment','key','keysecondary','disabled'].some(k=>k in patch)){e.vector_index_status=e.vectorized&&!e.disabled&&e.content.trim()?'pending':'not_enabled';looks=0}
    put(entryPath(e),patch,ms,r=>{if(r&&r.id===e.id&&!wait.has(entryPath(e))){e.vector_index_status=r.vector_index_status;e.revision=r.revision;totals()}})
    totals()
  }
@@ -2287,6 +2287,17 @@ function lorebook(ctx){
      }
      if(tokens.size>3000)tokens.clear()
    }finally{counting=0}
+ }
+ // 색인은 루미버스가 뒤에서 알아서 하니, 끝날 때까지 상태만 다시 받아 옵니다. 오래 안 끝나면 빨갛게 알립니다.
+ const LOOKS=20;let looks=0,lookTimer=0
+ function lookSoon(){if(lookTimer||!visible||busy||looks>=LOOKS)return;lookTimer=setTimeout(lookAgain,3000)}
+ async function lookAgain(){
+   const b=id;lookTimer=0;if(!visible||busy||ac.signal.aborted)return
+   looks++
+   try{const got=new Map((await pages('/world-books/'+b+'/entries?sort_by=order&sort_dir=asc',1000)).map(e=>[e.id,e]));if(b!==id)return
+     for(const e of rows){const n=got.get(e.id),p=entryPath(e);if(n&&!wait.has(p)&&!sending.has(p)){e.vector_index_status=n.vector_index_status;e.vector_index_error=n.vector_index_error}}
+   }catch{}
+   totals()
  }
  let countSoon=0;const recount=()=>{clearTimeout(countSoon);countSoon=setTimeout(count,900)}
  const shown=x=>x?(x.near?'약 ':'')+x.n.toLocaleString('en-US'):'…'
@@ -2338,7 +2349,7 @@ function lorebook(ctx){
  function totals(){
    lineA.textContent=(q||kind)?list.querySelectorAll('.item').length+'개 찾음':'항목 '+rows.length+'개 · 켜짐 '+rows.filter(e=>!e.disabled).length+'개'
    const t=rows.map(e=>tok(e.content));lineB.textContent='총 '+(t.some(x=>!x)?'…':shown({n:t.reduce((n,x)=>n+x.n,0),near:t.some(x=>x.near)}))+' 토큰'
-   const small=set.querySelector('.fold small');if(small){const v=rows.filter(e=>e.vector_index_status!=='not_enabled'),ok=v.filter(e=>e.vector_index_status==='indexed').length;small.textContent='색인 '+ok+'/'+v.length;small.className=ok<v.length?'bad':''}
+   const small=set.querySelector('.fold small');if(small){const v=rows.filter(e=>e.vector_index_status!=='not_enabled'),ok=v.filter(e=>e.vector_index_status==='indexed').length;small.textContent='색인 '+ok+'/'+v.length;small.className=ok<v.length&&(looks>=LOOKS||v.some(e=>e.vector_index_status==='error'))?'bad':'';if(v.some(e=>e.vector_index_status==='pending'))lookSoon()}
    const e=rows.find(x=>x.id===open),n=list.querySelector('.tok');if(e&&n)n.textContent=shown(tok(e.content))+'토큰'
    search.paint?.()
  }
@@ -2469,7 +2480,7 @@ function lorebook(ctx){
    if(!q&&!kind){const g=el('span','grip',GRIP);g.setAttribute('role','button');g.setAttribute('aria-label','꾹 눌러서 옮기기');g.onpointerdown=ev=>grab(ev,e);g.oncontextmenu=ev=>ev.preventDefault();l.append(g)}else l.style.paddingLeft='6px'
    const lamp=btn('lamp','켜고 끄기','<i></i>',()=>{save(e,{disabled:!e.disabled});lamp.setAttribute('aria-checked',!e.disabled);box.classList.toggle('off',e.disabled)});lamp.setAttribute('role','switch');lamp.setAttribute('aria-checked',!e.disabled);l.append(lamp)
    if(on){const t=el('input','bare');t.type='text';t.value=e.comment;t.placeholder='제목';t.setAttribute('aria-label','제목');t.oninput=()=>save(e,{comment:t.value},700);t.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing)t.blur()};l.append(t)}
-   else{const t=btn('title','','<b></b><span></span>',()=>fold(e.id));t.firstChild.textContent=e.comment||'제목 없음';t.lastChild.textContent=e.key.join(', ');l.append(t,words('span','tag '+typeOf(e),typeOf(e)))}
+   else{const t=btn('title','','<b></b>',()=>fold(e.id));t.firstChild.textContent=e.comment||'제목 없음';l.append(t,words('span','tag '+typeOf(e),typeOf(e)))}
    const m=btn('more turn','접고 펴기',svg(DOWN,17,1.8),()=>fold(e.id));m.setAttribute('aria-expanded',on);l.append(m);box.append(l)
    if(on)box.append(editor(e),...remove(e));return box
  }
@@ -2575,7 +2586,7 @@ function lorebook(ctx){
 
  // ── 로어북 고르기·만들기·파일 ──
  async function load(soft){
-   const b=id,n=++run;if(!b){rows=[];loaded=true;drawList();return}
+   const b=id,n=++run;looks=0;if(!b){rows=[];loaded=true;drawList();return}
    if(!soft){rows=[];loaded=false;drawList()}
    try{
      if(soft)await flush()
@@ -2647,7 +2658,7 @@ function lorebook(ctx){
  vv?.addEventListener('resize',room,opts)
  shell=drawer()?.parentElement||null;if(shell)near.observe(shell,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})
  drawHead();place()
- return {dispose(){flush(true);ac.abort();watch.disconnect();near.disconnect();skinWatch.disconnect();cancelAnimationFrame(frame);clearTimeout(later);clearTimeout(countSoon);clearTimeout(quiet);for(const x of document.querySelectorAll('[data-puppy-lore]'))x.removeAttribute('data-puppy-lore');host.remove();hide.remove()}}
+ return {dispose(){flush(true);ac.abort();watch.disconnect();near.disconnect();skinWatch.disconnect();cancelAnimationFrame(frame);clearTimeout(later);clearTimeout(countSoon);clearTimeout(lookTimer);clearTimeout(quiet);for(const x of document.querySelectorAll('[data-puppy-lore]'))x.removeAttribute('data-puppy-lore');host.remove();hide.remove()}}
 }
 
 export function setup(ctx){
