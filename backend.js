@@ -72,6 +72,17 @@ async function wipe(userId, everything) {
   if (everything) await spindle.userStorage.setJson('ledger.json', {}, {userId})
   return cut
 }
+// 챕터가 새로 만들어졌는지: 요약된 마지막 메시지가 뒤로 옮겨 갔으면 그때의 맨 끝 메시지를 적어 둡니다.
+// 그 메시지가 아직 맨 끝이면, 곧 요약 뒤로 아무 말도 하지 않았으면 '완성'입니다.
+async function finished(userId, chat, all, edge, tail) {
+  const book = await spindle.userStorage.getJson('chapters.json', {userId, fallback: {}}) || {}, was = book[chat], at = edge < 0 ? '' : all[edge].id
+  if (was && was[0] === at) return !!tail && was[1] === tail
+  const before = was?.[0] ? all.findIndex(m => m.id === was[0]) : -1
+  const grew = !!was && edge >= 0 && (!was[0] || before >= 0 && edge > before)
+  delete book[chat]; book[chat] = [at, grew ? tail : '']
+  await spindle.userStorage.setJson('chapters.json', Object.fromEntries(Object.entries(book).slice(-300)), {userId})
+  return grew && !!tail
+}
 const menuList = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 200).slice(0,60) : []
 spindle.onFrontendMessage(async (req, userId, session) => {
   if (userId && session && typeof req?.token === 'string' && req.token.length <= 100) {
@@ -84,14 +95,20 @@ spindle.onFrontendMessage(async (req, userId, session) => {
       // 아직 챕터에 들어가지 않은 뒤쪽 메시지들의 길이만 돌려줍니다. 내용은 보내지 않습니다.
       if (!/^[a-zA-Z0-9_-]{1,128}$/.test(req.chat || '')) return
       try {
-        const all = await spindle.chat.getMessages(req.chat, {light: true}), data = []
+        const all = await spindle.chat.getMessages(req.chat, {light: true}), data = [], counts = m => !(m.role === 'system' || m.is_system || m.metadata?.lmb_excluded === true)
+        let edge = -1
         for (let i = all.length - 1; i >= 0 && data.length < 2000; i--) {
           const m = all[i]
-          if (m.role === 'system' || m.is_system || m.metadata?.lmb_excluded === true) continue
-          if (m.extra?.hidden) break
+          if (!counts(m)) continue
+          if (m.extra?.hidden) { edge = i; break }
           data.unshift(String(m.content || '').length)
         }
-        spindle.sendToFrontend({token: req.token, chat: req.chat, data}, userId, {frontendSessionId: session})
+        const tail = all.findLast(counts), wait = tail?.role === 'user'
+        const key = userId + '/chapters', task = (pending.get(key) || Promise.resolve()).catch(() => {}).then(() => finished(userId, req.chat, all, edge, tail?.id || ''))
+        pending.set(key, task)
+        let done = false
+        try { done = await task } catch {} finally { if (pending.get(key) === task) pending.delete(key) }
+        spindle.sendToFrontend({token: req.token, chat: req.chat, data, wait, done}, userId, {frontendSessionId: session})
       } catch {}
       return
     }

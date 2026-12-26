@@ -1445,19 +1445,23 @@ function toolbox(ctx,onReady,visit){
    put()
  }
  for(const t of ['change','focusout'])document.addEventListener(t,e=>{if(e.target.closest?.('.lmb-root'))setTimeout(readBooks,80)},{capture:true,...opts})
+ document.addEventListener('click',e=>{if(e.target.closest?.('.lmb-root'))poked=Date.now()},{capture:true,...opts})
  const leftToken='left-'+Date.now()+'-'+Math.random().toString(36).slice(2)
- let pages={chat:'',list:null},asked={sign:'',times:[]}
+ let pages={chat:'',list:null},asked={sign:'',times:[]},poked=0
  const offLeft=ctx.onBackendMessage(m=>{
    if(m?.token!==leftToken||!Array.isArray(m.data)||m.chat!==(ctx.getActiveChat?.()?.chatId||''))return
-   pages={chat:m.chat,list:m.data};drawCache()
+   pages={chat:m.chat,list:m.data,wait:m.wait===true,done:m.done===true};drawCache()
  })
  function askLeft(chat){
    if(!chat||!books())return
    let sign=chat;try{const m=ctx.messages?.getRecent?.(1)?.[0];sign+='|'+(m?.id||'')+'|'+(m?.content?.length||0)}catch{}
    const now=Date.now()
    // 챕터는 답장이 끝난 뒤에 만들어지므로, 새 답장이 오면 몇 번 더 확인합니다.
-   if(asked.sign!==sign)asked={sign,times:[0,12e3,35e3,9e4,18e4].map(t=>now+t)}
-   if(!asked.times.length||now<asked.times[0])return
+   if(asked.sign!==sign)asked={sign,from:now,last:0,times:[0,12e3,35e3,9e4,18e4].map(t=>now+t)}
+   // 챕터를 만드는 중이거나 루미북스를 만진 직후에는 끝나는 때를 놓치지 않게 자주 확인합니다.
+   const busy=(pages.chat===chat&&turnsLeft(chat)===0&&now-asked.from<6e5||now-poked<18e4)&&now-asked.last>8e3
+   if(!busy&&(!asked.times.length||now<asked.times[0]))return
+   asked.last=now
    while(asked.times.length&&asked.times[0]<=now)asked.times.shift()
    try{ctx.sendToBackend({action:'pages',token:leftToken,chat})}catch{}
  }
@@ -1473,6 +1477,8 @@ function toolbox(ctx,onReady,visit){
    }
    // 다음에 주고받을 글의 길이는 최근 것과 비슷하다고 봅니다.
    const a=[...list],pair=list.length>1?list.slice(-2):[600,2000]
+   // 내 말만 있고 답이 아직이면, 지금 오는 답까지 온 것으로 셉니다.
+   if(pages.wait)a.push(pair[0])
    for(let t=0;t<200;t++){if(made(a))return t;a.push(...pair)}
    return null
  }
@@ -1608,7 +1614,7 @@ function toolbox(ctx,onReady,visit){
    const [label,value,dots,pagesLeft,rest]=cacheBar.children
    for(const [el,t] of [[label,state[0]],[value,state[1]],[rest,state[2]]])if(el.textContent!==t)el.textContent=t
    // 점 두 개: 처음 저장하면 비어 있고, 캐시를 쓸 때마다 하나씩 켜집니다. 두 번이 넘으면 숫자로 알려줍니다.
-   const show=alive&&(hit||c.write>0),key=show?chat+'|'+c.used+c.more:'',word=turns===null?'':turns===0?'지금':turns===1?'다음 턴':turns+'턴'
+   const show=alive&&(hit||c.write>0),key=show?chat+'|'+c.used+c.more:'',done=turns>0&&pages.done===true,word=turns===null?'':done?'완성':turns===0?'지금':turns===1?'다음 턴':turns+'턴'
    if(dots.dataset.key!==key){
      const old=(dots.dataset.key||'').split('|'),was=old[0]===chat&&show?parseInt(old[1])||0:c?.used||0
      dots.dataset.key=key
@@ -1617,9 +1623,9 @@ function toolbox(ctx,onReady,visit){
    }
    if(pagesLeft.dataset.word!==word){
      pagesLeft.dataset.word=word;pagesLeft.replaceChildren();delete pagesLeft.dataset.level
-     pagesLeft.toggleAttribute('data-near',turns!==null&&turns<=2)
+     pagesLeft.toggleAttribute('data-near',done)
      if(word){
-       pagesLeft.innerHTML=BOOK;pagesLeft.append(node('b','',word));pagesLeft.setAttribute('role','img');pagesLeft.setAttribute('aria-label',turns<2?word+' 챕터':'챕터까지 '+word)
+       pagesLeft.innerHTML=BOOK;pagesLeft.append(node('b','',word));pagesLeft.setAttribute('role','img');pagesLeft.setAttribute('aria-label',done?'챕터 완성':turns<2?word+' 챕터':'챕터까지 '+word)
        pagesLeft.dataset.level=''
      }
    }
