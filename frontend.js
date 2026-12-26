@@ -355,6 +355,7 @@ html[data-puppy-skin] [data-puppy-star][aria-pressed=true]{color:var(--pb-accent
 [data-puppy-star][aria-pressed=true] svg{fill:currentColor}
 html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_cardTilt_"]:not(:has([class*="_favoriteCard_"])),html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_listItem_"]:not([class*="_favoriteListItem_"]){display:none!important}
 html[data-puppy-stars] [data-component="LandingPageMain"] [class*="_virtualChats_"]{overflow:hidden}
+html[data-puppy-skin] [data-component="ChatView"] [data-message-id][data-part][class*="_hidden_"]:not([class*="_selectMode_"]){opacity:1!important;filter:none!important}
 [data-puppy-nostar]{margin:44px 0 0;text-align:center;font-size:13.5px;line-height:22px;color:var(--pb-body);white-space:pre-line}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_searchIcon_"]{color:var(--pb-body)}
 html[data-puppy-skin] [data-component="LandingPageTabs"] [class*="_historySearchBtn_"]{display:none}
